@@ -1,0 +1,165 @@
+.head {
+  margin-bottom: 12rpx;
+}
+
+.add-btn {
+  background: #07c160;
+  color: #fff;
+  font-size: 26rpx;
+  padding: 12rpx 28rpx;
+  border-radius: 999rpx;
+}
+
+.tag-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22rpx 0;
+  border-top: 2rpx solid #f2f3f5;
+}
+
+.tag-info {
+  display: flex;
+  align-items: center;
+}
+
+.dot {
+  width: 20rpx;
+  height: 20rpx;
+  border-radius: 50%;
+  margin-right: 16rpx;
+}
+
+.tag-icon {
+  font-size: 34rpx;
+  margin-right: 14rpx;
+}
+
+.tag-name {
+  font-size: 30rpx;
+}
+
+.tag-ops {
+  display: flex;
+  align-items: center;
+}
+
+.op {
+  font-size: 26rpx;
+  margin-left: 28rpx;
+}
+
+.op.edit {
+  color: #10aeff;
+}
+
+.op.del {
+  color: #ee0a24;
+}
+
+/* 弹窗 */
+.mask {
+  position: fixed;
+  left: 0; top: 0; right: 0; bottom: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: flex-end;
+  z-index: 100;
+}
+
+.sheet {
+  width: 100%;
+  background: #fff;
+  border-radius: 28rpx 28rpx 0 0;
+  padding: 36rpx 32rpx calc(36rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+
+.sheet-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  text-align: center;
+  margin-bottom: 24rpx;
+}
+
+.preview {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 24rpx;
+}
+
+.field-label {
+  font-size: 26rpx;
+  color: #9aa0a6;
+  margin: 20rpx 0 14rpx;
+}
+
+.name-input {
+  background: #f6f7fb;
+  border-radius: 14rpx;
+  padding: 22rpx 24rpx;
+  font-size: 30rpx;
+}
+
+.icon-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14rpx;
+}
+
+.icon-cell {
+  width: 84rpx;
+  height: 84rpx;
+  line-height: 84rpx;
+  text-align: center;
+  font-size: 40rpx;
+  border-radius: 16rpx;
+  background: #f6f7fb;
+}
+
+.icon-on {
+  background: #e6fff0;
+  box-shadow: inset 0 0 0 3rpx #07c160;
+}
+
+.color-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20rpx;
+}
+
+.color-dot {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 50%;
+  box-sizing: border-box;
+  border: 4rpx solid transparent;
+}
+
+.color-on {
+  border-color: #1f2329;
+}
+
+.sheet-actions {
+  display: flex;
+  gap: 20rpx;
+  margin-top: 36rpx;
+}
+
+.btn {
+  flex: 1;
+  text-align: center;
+  padding: 24rpx 0;
+  border-radius: 16rpx;
+  font-size: 30rpx;
+}
+
+.cancel {
+  background: #f2f3f5;
+  color: #1f2329;
+}
+
+.confirm {
+  background: #07c160;
+  color: #fff;
+}

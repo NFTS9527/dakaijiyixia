@@ -1,0 +1,311 @@
+.cal-card {
+  padding-bottom: 16rpx;
+}
+
+.cal-head {
+  padding: 8rpx 12rpx 20rpx;
+}
+
+.cal-title {
+  font-size: 32rpx;
+  font-weight: 600;
+}
+
+.cal-title-tap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6rpx;
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+}
+
+.cal-title-tap:active {
+  background: #f0f1f5;
+}
+
+.caret {
+  font-size: 20rpx;
+  color: #9aa0a6;
+  transform: translateY(2rpx);
+}
+
+/* ===== 年月选择器弹层 ===== */
+.picker-mask {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 100;
+  display: flex;
+  align-items: flex-end;
+}
+
+.picker-sheet {
+  width: 100%;
+  background: #fff;
+  border-radius: 28rpx 28rpx 0 0;
+  padding: 28rpx 32rpx calc(28rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+
+.picker-head {
+  margin-bottom: 20rpx;
+}
+
+.picker-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #1f2329;
+}
+
+.picker-close {
+  width: 56rpx;
+  height: 56rpx;
+  line-height: 54rpx;
+  text-align: center;
+  font-size: 32rpx;
+  color: #9aa0a6;
+  border-radius: 50%;
+}
+
+.picker-close:active {
+  background: #f0f1f5;
+}
+
+.year-scroll {
+  white-space: nowrap;
+  width: 100%;
+}
+
+.year-track {
+  display: inline-flex;
+  padding: 4rpx 0 12rpx;
+}
+
+.year-item {
+  flex: none;
+  padding: 12rpx 24rpx;
+  margin-right: 16rpx;
+  font-size: 28rpx;
+  color: #1f2329;
+  background: #f5f6f8;
+  border-radius: 999rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.year-item:active {
+  background: #e9eaf0;
+}
+
+.year-more {
+  color: #07c160;
+  font-weight: 500;
+  background: #eafaf1;
+  border: 2rpx dashed #9fe0c0;
+}
+
+.year-more:active {
+  background: #d8f5e6;
+}
+
+/* 选中态：中性灰底加粗，不用绿色（绿色专留给「今天」标记，避免混淆） */
+.year-active {
+  color: #1f2329;
+  background: #eef0f3;
+  font-weight: 600;
+}
+
+.year-active:active {
+  background: #e2e4e9;
+}
+
+.month-grid {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 16rpx;
+}
+
+.month-item {
+  width: 25%;
+  height: 96rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  font-size: 30rpx;
+  color: #1f2329;
+  box-sizing: border-box;
+}
+
+.month-item:active {
+  background: #f0f1f5;
+}
+
+/* 选中态：中性灰底加粗，不用绿色 */
+.month-active {
+  color: #1f2329;
+  font-weight: 700;
+  background: #eef0f3;
+  border-radius: 16rpx;
+}
+
+/* 今天所在的年月：文字始终变绿加粗（与日历「今天」提示一致）
+   不管是否被选中，当前真实的年月一直保持绿色标记 */
+.year-item.today-mark,
+.month-item.today-mark {
+  color: #07c160;
+  font-weight: 700;
+}
+
+.nav-btn {
+  width: 64rpx;
+  height: 64rpx;
+  line-height: 60rpx;
+  text-align: center;
+  font-size: 44rpx;
+  color: #1f2329;
+  border-radius: 50%;
+}
+
+.nav-btn:active {
+  background: #f0f1f5;
+}
+
+.week-row {
+  display: flex;
+  padding: 0 4rpx 12rpx;
+}
+
+.week-cell {
+  flex: 1;
+  text-align: center;
+  font-size: 24rpx;
+  color: #9aa0a6;
+}
+
+.day-grid {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.day-cell {
+  width: 14.28%;
+  height: 92rpx;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.day-num {
+  font-size: 28rpx;
+  color: #1f2329;
+  width: 60rpx;
+  height: 60rpx;
+  line-height: 60rpx;
+  text-align: center;
+  border-radius: 50%;
+}
+
+.is-today .day-num {
+  color: #07c160;
+  font-weight: 700;
+}
+
+.is-selected .day-num {
+  background: #07c160;
+  color: #fff;
+}
+
+.day-dots {
+  position: absolute;
+  bottom: 6rpx;
+  left: 0;
+  right: 0;
+  display: flex;
+  gap: 4rpx;
+  justify-content: center;
+}
+
+.d-dot {
+  width: 10rpx;
+  height: 10rpx;
+  border-radius: 50%;
+  flex: none;
+  box-shadow: 0 0 0 1rpx rgba(0, 0, 0, 0.06);
+}
+
+.checkin-card {
+  margin-top: 8rpx;
+}
+
+/* 横向间距放开，给悬浮在标签右侧的「−」留位，避免与相邻标签重叠 */
+.chip-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18rpx 44rpx;
+  margin: 24rpx 0 8rpx;
+}
+
+.chip-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6rpx;
+  margin: 0;
+}
+
+/* 收口到标签本身宽度（− 按钮改为绝对定位角标，不再撑宽此容器）
+   这样「上次/时间/补卡」始终居中在标签主题之下，不受撤销按钮影响 */
+.chip-stack {
+  position: relative;
+  display: inline-block;
+}
+
+.chip-ago {
+  font-size: 20rpx;
+  color: #b5bac0;
+  line-height: 1.2;
+}
+
+/* 补卡标记：用柔和琥珀色与正常打卡时间区分，不抢绿色主题 */
+.chip-backfill {
+  color: #b26a00;
+  background: #fff4e0;
+  border-radius: 999rpx;
+  padding: 2rpx 12rpx;
+}
+
+/* 撤销按钮：悬浮在标签右侧、垂直居中，完全离开标签本体（不压主题）
+   因是绝对定位，不影响 .chip-stack 宽度，日期仍居中在标签之下 */
+.minus-btn {
+  position: absolute;
+  top: 50%;
+  right: -40rpx;
+  transform: translateY(-50%);
+  width: 34rpx;
+  height: 34rpx;
+  line-height: 30rpx;
+  text-align: center;
+  font-size: 28rpx;
+  color: #fa5151;
+  border: 2rpx solid #ffd5d5;
+  border-radius: 50%;
+  background: #fff5f5;
+  z-index: 2;
+}
+
+.minus-btn:active {
+  background: #ffe3e3;
+}
+
+.tip {
+  font-size: 22rpx;
+  margin-top: 12rpx;
+}

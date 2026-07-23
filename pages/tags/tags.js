@@ -1,0 +1,126 @@
+const { getTags, getCheckins, fetchAll, serverDate } = require('../../utils/cloud');
+
+const COLORS = ['#07c160', '#10aeff', '#ff976a', '#ee0a24', '#7232dd', '#ffc300', '#1aad19', '#0052d9'];
+const ICONS = ['🏃', '💧', '📚', '🧘', '💊', '🛏️', '✍️', '🍎', '💪', '🚭', '☕', '🎯', '🌿', '🔥', '💡', '🎵'];
+
+Page({
+  data: {
+    tags: [],
+    colors: COLORS,
+    icons: ICONS,
+    showModal: false,
+    form: {
+      editId: '',
+      name: '',
+      color: COLORS[0],
+      icon: ICONS[0],
+    },
+  },
+
+  onShow() {
+    if (typeof this.getTabBar === 'function' && this.getTabBar()) {
+      this.getTabBar().setData({ selected: 1 });
+    }
+    this.loadTags();
+  },
+
+  async loadTags() {
+    const res = await getTags().orderBy('order', 'asc').get();
+    this.setData({ tags: res.data });
+  },
+
+  openAdd() {
+    this.setData({
+      showModal: true,
+      form: { editId: '', name: '', color: COLORS[0], icon: ICONS[0] },
+    });
+  },
+
+  openEdit(e) {
+    const id = e.currentTarget.dataset.id;
+    const tag = this.data.tags.find((t) => t._id === id);
+    if (!tag) return;
+    this.setData({
+      showModal: true,
+      form: { editId: id, name: tag.name, color: tag.color, icon: tag.icon },
+    });
+  },
+
+  closeModal() {
+    this.setData({ showModal: false });
+  },
+
+  noop() {},
+
+  onNameInput(e) {
+    this.setData({ 'form.name': e.detail.value });
+  },
+
+  selectColor(e) {
+    this.setData({ 'form.color': e.currentTarget.dataset.color });
+  },
+
+  selectIcon(e) {
+    this.setData({ 'form.icon': e.currentTarget.dataset.icon });
+  },
+
+  async saveTag() {
+    const { name, color, icon, editId } = this.data.form;
+    const trimmed = (name || '').trim();
+    if (!trimmed) {
+      wx.showToast({ title: '请填写标签名称', icon: 'none' });
+      return;
+    }
+    wx.showLoading({ title: '保存中', mask: true });
+    try {
+      if (editId) {
+        await getTags().doc(editId).update({ data: { name: trimmed, color, icon } });
+      } else {
+        const order = this.data.tags.length;
+        await getTags().add({
+          data: { name: trimmed, color, icon, order, createTime: serverDate() },
+        });
+      }
+      getApp().globalData.tags = []; // 清除缓存，下次打卡页刷新
+      await this.loadTags();
+      this.setData({ showModal: false });
+      wx.hideLoading();
+      wx.showToast({ title: '已保存', icon: 'success' });
+    } catch (err) {
+      console.error('保存标签失败:', err);
+      wx.hideLoading();
+      wx.showToast({ title: '保存失败，请检查云开发环境', icon: 'none' });
+    }
+  },
+
+  async deleteTag(e) {
+    const id = e.currentTarget.dataset.id;
+    const tag = this.data.tags.find((t) => t._id === id);
+    const modal = await wx.showModal({
+      title: '删除标签',
+      content: `确定删除「${tag ? tag.name : ''}」？其所有打卡记录也会一并删除，且不可恢复。`,
+      confirmColor: '#ee0a24',
+    });
+    if (!modal.confirm) return;
+
+    wx.showLoading({ title: '删除中', mask: true });
+    try {
+      await getTags().doc(id).remove();
+
+      // 级联删除该标签的全部打卡记录
+      const records = await fetchAll(getCheckins(), { tagId: id });
+      for (const r of records) {
+        await getCheckins().doc(r._id).remove();
+      }
+
+      getApp().globalData.tags = [];
+      await this.loadTags();
+      wx.hideLoading();
+      wx.showToast({ title: '已删除', icon: 'success' });
+    } catch (err) {
+      console.error('删除标签失败:', err);
+      wx.hideLoading();
+      wx.showToast({ title: '删除失败，请检查云开发环境', icon: 'none' });
+    }
+  },
+});
