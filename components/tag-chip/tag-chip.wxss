@@ -14,8 +14,14 @@
 }
 
 .chip-icon {
-  margin-right: 8rpx;
+  display: inline-block;
+  width: 36rpx;
+  height: 36rpx;
+  line-height: 36rpx;
+  text-align: center;
   font-size: 32rpx;
+  margin-right: 8rpx;
+  flex: none;
 }
 
 .chip-name {

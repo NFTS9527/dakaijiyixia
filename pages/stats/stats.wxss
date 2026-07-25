@@ -1,8 +1,36 @@
 .stat-card {
-  padding: 28rpx;
+  position: relative;
+  min-height: 300rpx;
+  box-sizing: border-box;
+  padding: 28rpx 28rpx 28rpx 64rpx;
+}
+
+.stat-card.drag-on {
+  box-shadow: 0 8rpx 24rpx rgba(0,0,0,0.12);
+}
+
+/* 手柄挂到 .stat-head（标签名称行）里：top:50% 现在相对名称行，
+   手柄稳定对齐「标签本身」，不再落在整张卡片（统计数字区）的中间。
+   stat-head 左缘=卡片 padding-left 64rpx，left:-50rpx 正好回到原 14rpx 处。 */
+.drag-handle {
+  position: absolute;
+  left: -50rpx;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44rpx;
+  height: 44rpx;
+  line-height: 44rpx;
+  text-align: center;
+  font-size: 40rpx;
+  color: #c0c4cc;
+}
+
+.drag-handle:active {
+  color: #07c160;
 }
 
 .stat-head {
+  position: relative;
   margin-bottom: 22rpx;
 }
 
@@ -14,8 +42,14 @@
 }
 
 .stat-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44rpx;
+  height: 44rpx;
   font-size: 38rpx;
   margin-right: 12rpx;
+  flex: none;
 }
 
 .stat-name {
@@ -43,6 +77,7 @@
 
 .stat-cell {
   flex: 1;
+  min-width: 0;
   text-align: center;
   position: relative;
 }
@@ -74,14 +109,38 @@
   margin-top: 8rpx;
 }
 
+/* 子行改为纵向堆叠、水平居中：前缀在上，数值在下。
+   每个数值单独在等宽单元格里居中，列中心线自然对齐，
+   避免前缀宽度不同把整行挤偏的问题。 */
 .stat-sub {
-  font-size: 22rpx;
-  color: #b5bac0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   margin-top: 4rpx;
+  color: #b5bac0;
+  font-size: 18rpx;
+  line-height: 1.25;
+}
+
+.sub-k,
+.sub-v {
+  white-space: nowrap;
 }
 
 .last-line {
   font-size: 24rpx;
   margin-top: 20rpx;
   text-align: right;
+}
+
+.today-hint {
+  color: #07c160;
+  font-weight: 600;
+}
+
+.day-avg-line {
+  font-size: 24rpx;
+  color: #9aa0a6;
+  margin-top: 16rpx;
+  text-align: center;
 }

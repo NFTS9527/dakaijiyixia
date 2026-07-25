@@ -1,8 +1,9 @@
 const { formatDate, formatTimeOfDay } = require('../../utils/date');
 const {
   addCheckin, listTags, listCheckinsByDate, getCheckins, fetchAll, cmd, serverDate,
-  removeLatestCheckin, lastCheckinByTag,
+  removeLatestCheckin, lastCheckinByTag, persistTagOrder,
 } = require('../../utils/cloud');
+const sorter = require('../../utils/sortable');
 
 Page({
   data: {
@@ -23,10 +24,15 @@ Page({
     pickerScrollInto: '',     // 年份滚动定位到的元素 id
     todayYear: 2026,        // 真实今天年份（选择器里标圆点用）
     todayMonth: 7,           // 真实今天月份
+    dragIndex: -1,         // 拖拽中：被拖行的下标
+    dragging: false,       // 是否正在拖拽
+    sortOffset: [],         // 每行 translateY 偏移（px）
   },
 
   onLoad() {
     const now = new Date();
+    // 标签行拖拽排序：行高 100rpx，松手后写回 order
+    this.sort = sorter.create(this, 'tags', 100, (ids) => this.onTagReorder(ids));
     this.setData({
       year: now.getFullYear(),
       month: now.getMonth() + 1,
@@ -205,6 +211,22 @@ Page({
 
   // 拦截弹层内容区点击，避免冒泡到遮罩导致误关
   noop() {},
+
+  // 拖拽手柄事件（委托到通用 sorter），与「打卡/撤销」点击互不冲突
+  sortStart(e) { this.sort && this.sort.start(e); },
+  sortMove(e) { this.sort && this.sort.move(e); },
+  sortEnd(e) { this.sort && this.sort.end(e); },
+
+  async onTagReorder(ids) {
+    try {
+      await persistTagOrder(ids);
+      getApp().globalData.tags = []; // 清除缓存，tags 页按新顺序重载
+    } catch (err) {
+      console.error('标签排序保存失败:', err);
+      wx.showToast({ title: '顺序保存失败，已恢复', icon: 'none' });
+      this.loadTags().catch(() => {});
+    }
+  },
 
   selectDay(e) {
     const date = e.currentTarget.dataset.date;

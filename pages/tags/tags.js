@@ -1,4 +1,5 @@
-const { getTags, getCheckins, fetchAll, serverDate } = require('../../utils/cloud');
+const { getTags, getCheckins, fetchAll, serverDate, persistTagOrder } = require('../../utils/cloud');
+const sorter = require('../../utils/sortable');
 
 const COLORS = ['#07c160', '#10aeff', '#ff976a', '#ee0a24', '#7232dd', '#ffc300', '#1aad19', '#0052d9'];
 const ICONS = ['🏃', '💧', '📚', '🧘', '💊', '🛏️', '✍️', '🍎', '💪', '🚭', '☕', '🎯', '🌿', '🔥', '💡', '🎵'];
@@ -9,6 +10,9 @@ Page({
     colors: COLORS,
     icons: ICONS,
     showModal: false,
+    dragIndex: -1,
+    dragging: false,
+    sortOffset: [],
     form: {
       editId: '',
       name: '',
@@ -17,11 +21,32 @@ Page({
     },
   },
 
+  onLoad() {
+    // 拖拽排序：行高 92rpx，松手后把新顺序写回标签 order 字段
+    this.sort = sorter.create(this, 'tags', 92, (ids) => this.onTagReorder(ids));
+  },
+
   onShow() {
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({ selected: 1 });
     }
     this.loadTags();
+  },
+
+  // 拖拽手柄事件（委托到通用 sorter）
+  sortStart(e) { this.sort && this.sort.start(e); },
+  sortMove(e) { this.sort && this.sort.move(e); },
+  sortEnd(e) { this.sort && this.sort.end(e); },
+
+  async onTagReorder(ids) {
+    try {
+      await persistTagOrder(ids);
+      getApp().globalData.tags = []; // 清除缓存，calendar 等页面下次按新顺序重载
+    } catch (err) {
+      console.error('标签排序保存失败:', err);
+      wx.showToast({ title: '顺序保存失败，已恢复', icon: 'none' });
+      this.loadTags();
+    }
   },
 
   async loadTags() {

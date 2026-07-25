@@ -4,11 +4,12 @@
   <view wx:elif="{{list.length === 0}}" class="empty">还没有标签，去「标签」页添加后开始打卡吧</view>
 
   <view wx:else>
-    <view wx:for="{{list}}" wx:key="_id" class="card stat-card">
+    <view wx:for="{{list}}" wx:key="_id" class="card stat-card {{index===dragIndex?'drag-on':''}}" style="transform:translateY({{sortOffset[index]}}px); z-index:{{index===dragIndex?100:1}}">
       <view class="stat-head row between">
+        <view class="drag-handle" bindtouchstart="sortStart" catchtouchmove="sortMove" bindtouchend="sortEnd" data-index="{{index}}">≡</view>
         <view class="row">
           <view class="dot" style="background:{{item.color}}"></view>
-          <text class="stat-icon">{{item.icon}}</text>
+          <view class="stat-icon">{{item.icon}}</view>
           <text class="stat-name">{{item.name}}</text>
         </view>
         <view wx:if="{{item.streak > 0}}" class="streak-badge">连续{{item.streak}}天</view>
@@ -18,20 +19,39 @@
         <view class="stat-cell">
           <view class="stat-num">{{item.today}}</view>
           <view class="stat-label">今日（次）</view>
+          <view class="stat-sub" wx:if="{{item.subToday}}">
+            <view class="sub-k" wx:if="{{item.subToday.k}}">{{item.subToday.k}}</view>
+            <view class="sub-v">{{item.subToday.v}}</view>
+          </view>
         </view>
         <view class="stat-cell">
           <view class="stat-num">{{item.week}}</view>
           <view class="stat-label">本周（次）</view>
-          <view class="stat-sub">日均 {{item.weekAvg}}</view>
+          <view class="stat-sub">
+            <view class="sub-k">日均</view>
+            <view class="sub-v">{{item.dayAvg}}</view>
+          </view>
         </view>
         <view class="stat-cell">
           <view class="stat-num">{{item.month}}</view>
           <view class="stat-label">本月（次）</view>
-          <view class="stat-sub">日均 {{item.monthAvg}}</view>
+          <view class="stat-sub">
+            <view class="sub-k">周均</view>
+            <view class="sub-v">{{item.weekAvg}}</view>
+          </view>
+        </view>
+        <view class="stat-cell">
+          <view class="stat-num">{{item.year}}</view>
+          <view class="stat-label">本年（次）</view>
+          <view class="stat-sub">
+            <view class="sub-k">月均</view>
+            <view class="sub-v">{{item.monthAvg}}</view>
+          </view>
         </view>
       </view>
 
-      <view class="last-line muted">上次使用：{{item.lastTimeText}}</view>
+      <view class="day-avg-line muted">至今 {{item.spanDays}} 天</view>
+      <view class="last-line muted">上次使用：{{item.lastTimeText}}<text wx:if="{{item.lastDaysAgoText}}">（{{item.lastDaysAgoText}}）</text><text wx:if="{{item.todayUsedHint}}" class="today-hint"> · 今天已记录</text></view>
     </view>
   </view>
 </view>

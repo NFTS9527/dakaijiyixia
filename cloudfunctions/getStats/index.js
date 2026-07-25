@@ -41,6 +41,7 @@ exports.main = async () => {
   const weekStart = fmt(ws);
 
   const monthStart = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-01`;
+  const yearStart = `${now.getFullYear()}-01-01`;
 
   const res = await db
     .collection('checkins')
@@ -51,7 +52,16 @@ exports.main = async () => {
       today: $.sum($.cond([$.eq(['$date', today]), 1, 0])),
       week: $.sum($.cond([$.gte(['$date', weekStart]), 1, 0])),
       month: $.sum($.cond([$.gte(['$date', monthStart]), 1, 0])),
-      lastTime: $.max('$createTime'),
+      year: $.sum($.cond([$.gte(['$date', yearStart]), 1, 0])),
+      total: $.sum(1), // 总打卡次数（含重复日）
+      firstDate: $.min('$date'), // 首次打卡日，用于算平均间隔
+      // 上次使用：取「打卡日期」最新的一天（而非真实操作时间），补卡历史日也按那天算
+      lastDate: $.max('$date'),
+      // 自纠错字段：仅取「今天之前」的最近打卡日（不含今天）。
+      // 当标签同时存在「今天」与历史补卡记录时，今天这条多为
+      // 打开日历默认选中「今天」误触产生，取历史日更准确。
+      // 哨兵 '1970-01-01' 表示「没有今天之前的记录」。
+      lastDateExclToday: $.max($.cond([$.lt(['$date', today]), '$date', '1970-01-01'])),
       dates: $.addToSet('$date'), // 该标签所有去重打卡日期，用于算连续天数
     })
     .end();
@@ -61,7 +71,13 @@ exports.main = async () => {
     today: item.today,
     week: item.week,
     month: item.month,
-    lastTime: item.lastTime ? new Date(item.lastTime).getTime() : null,
+    year: item.year,
+    total: item.total || 0,
+    firstDate: item.firstDate || null,
+    // lastTime 仅用于排序：取打卡日期当天 0 点，保证「按最近打卡日倒序」
+    lastTime: item.lastDate ? new Date(item.lastDate.replace(/-/g, '/')).getTime() : null,
+    lastDate: item.lastDate || null,
+    lastDateExclToday: item.lastDateExclToday || null,
     streak: computeStreak(item.dates),
   }));
 };

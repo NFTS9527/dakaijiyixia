@@ -1,0 +1,21 @@
+<view class="cal">
+  <view class="cal-header">
+    <view class="cal-nav" bindtap="prev">‹</view>
+    <view class="cal-title">{{monthLabel}}</view>
+    <view class="cal-nav" bindtap="next">›</view>
+  </view>
+
+  <view class="cal-weekdays">
+    <view class="cal-weekday" wx:for="{{weekdays}}" wx:key="*this">{{item}}</view>
+  </view>
+
+  <view class="cal-grid">
+    <view
+      wx:for="{{cells}}"
+      wx:key="index"
+      class="cal-cell {{item.inMonth ? '' : 'is-out'}} {{item.isToday ? 'is-today' : ''}}"
+    >
+      <text wx:if="{{item.inMonth}}">{{item.day}}</text>
+    </view>
+  </view>
+</view>

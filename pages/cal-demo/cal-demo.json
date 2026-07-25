@@ -1,0 +1,6 @@
+{
+  "usingComponents": {
+    "mini-calendar": "/components/mini-calendar/mini-calendar"
+  },
+  "navigationBarTitleText": "极简日历"
+}

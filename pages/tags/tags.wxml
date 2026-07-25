@@ -7,7 +7,8 @@
 
     <view wx:if="{{tags.length === 0}}" class="empty">还没有标签，点右上角「新建」添加一个吧</view>
 
-    <view wx:for="{{tags}}" wx:key="_id" class="tag-item">
+    <view wx:for="{{tags}}" wx:key="_id" class="tag-item {{index===dragIndex?'drag-on':''}}" style="transform:translateY({{sortOffset[index]}}px); z-index:{{index===dragIndex?100:1}}">
+      <view class="drag-handle" bindtouchstart="sortStart" catchtouchmove="sortMove" bindtouchend="sortEnd" data-index="{{index}}">≡</view>
       <view class="tag-info">
         <view class="dot" style="background:{{item.color}}"></view>
         <text class="tag-icon">{{item.icon}}</text>

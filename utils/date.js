@@ -28,6 +28,13 @@ function daysElapsedInMonth(d) {
   return d.getDate();
 }
 
+// 本年已过天数（含今天），1 月 1 日为第 1 天
+function daysElapsedInYear(d) {
+  const start = new Date(d.getFullYear(), 0, 1);
+  const now = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  return Math.floor((now - start) / 86400000) + 1;
+}
+
 // 相对时间：刚刚 / x分钟前 / 今天 HH:mm / 昨天 HH:mm / MM-DD HH:mm
 function formatRelative(ts) {
   if (!ts) return '从未';
@@ -69,13 +76,44 @@ function formatAgo(ts) {
   return `${Math.floor(diffD / 30)}个月前`;
 }
 
+// 把「打卡日期」(YYYY-MM-DD 字符串) 格式化为「今天 / 昨天 / M月D日」
+// 注意：这里用的是打卡记录上的 date 字段，而不是真实操作时间，
+// 因此补卡历史某天也会正确显示为那一天，而不是补卡当天的真实时间。
+function formatDateLabel(str) {
+  if (!str) return '从未';
+  const d = new Date(str.replace(/-/g, '/')); // 用 / 分隔规避 Safari 解析 UTC 偏移
+  if (isNaN(d.getTime())) return str;
+  const today = formatDate(new Date());
+  const that = formatDate(d);
+  if (today === that) return '今天';
+  const y = new Date();
+  y.setDate(y.getDate() - 1);
+  if (formatDate(y) === that) return '昨天';
+  return `${d.getMonth() + 1}月${d.getDate()}日`;
+}
+
+// 距「打卡日期」(YYYY-MM-DD 字符串) 多少天前：今天=0，昨天=1，更早=差值。
+// null 表示无记录。仅算日期差（不含时分），与 lastTimeText 同源。
+function daysAgoFromDate(str) {
+  if (!str) return null;
+  const d = new Date(str.replace(/-/g, '/')); // 用 / 分隔规避 Safari 解析 UTC 偏移
+  if (isNaN(d.getTime())) return null;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  d.setHours(0, 0, 0, 0);
+  return Math.round((today - d) / 86400000);
+}
+
 module.exports = {
   pad,
   formatDate,
   getWeekStart,
   daysElapsedInWeek,
   daysElapsedInMonth,
+  daysElapsedInYear,
   formatTimeOfDay,
   formatRelative,
+  formatDateLabel,
   formatAgo,
+  daysAgoFromDate,
 };

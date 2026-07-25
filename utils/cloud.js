@@ -99,6 +99,16 @@ async function fetchAll(col, where) {
   return result;
 }
 
+// 标签拖拽排序后持久化：按新顺序（数组下标）写入每个 tag 的 order 字段
+// 三个页面共用同一 order，故改一处会自动同步到另外两页
+async function persistTagOrder(ids) {
+  const col = getTags();
+  const tasks = ids.map((id, idx) =>
+    dbOp(() => col.doc(id).update({ data: { order: idx } }))
+  );
+  await Promise.all(tasks);
+}
+
 module.exports = {
   cmd,
   serverDate,
@@ -111,4 +121,5 @@ module.exports = {
   listCheckinsByDate,
   removeLatestCheckin,
   lastCheckinByTag,
+  persistTagOrder,
 };

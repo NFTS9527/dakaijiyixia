@@ -254,18 +254,56 @@
 }
 
 .chip-row {
+  position: relative;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   gap: 6rpx;
+  min-height: 100rpx;
+  box-sizing: border-box;
+  padding-left: 52rpx;
   margin: 0;
+  background: #fff;
 }
 
-/* 收口到标签本身宽度（− 按钮改为绝对定位角标，不再撑宽此容器）
-   这样「上次/时间/补卡」始终居中在标签主题之下，不受撤销按钮影响 */
+.chip-row.drag-on {
+  box-shadow: 0 8rpx 24rpx rgba(0,0,0,0.12);
+}
+
+/* 手柄挂到 .chip-stack（胶囊本身）里：top:50% 现在相对胶囊高度，
+   无论下方有没有「上次使用」文字，手柄都稳定居中在胶囊上，不再被附属物带偏。
+   行改为 flex-start 左对齐，手柄 left:-46rpx 正好落到行左缘（6rpx 处）。 */
+.drag-handle {
+  position: absolute;
+  left: -46rpx;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44rpx;
+  height: 44rpx;
+  line-height: 44rpx;
+  text-align: center;
+  font-size: 40rpx;
+  color: #c0c4cc;
+}
+
+.drag-handle:active {
+  color: #07c160;
+}
+
+/* 胶囊容器：内联弹性列、子项水平居中。
+   这样「上次/时间/补卡」小字始终居中在胶囊主题正下方，不受撤销按钮影响。
+   chip-body 是胶囊本体（含标签+手柄+撤销钮），chip-ago 在它下方居中。 */
 .chip-stack {
   position: relative;
-  display: inline-block;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* 胶囊本体：手柄与撤销钮的绝对定位锚点，高度=标签高度，
+   保证两者始终居中在胶囊上（而非被下方时间小字带偏） */
+.chip-body {
+  position: relative;
 }
 
 .chip-ago {

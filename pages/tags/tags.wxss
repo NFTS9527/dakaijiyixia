@@ -11,14 +11,43 @@
 }
 
 .tag-item {
+  position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 22rpx 0;
+  height: 92rpx;
+  box-sizing: border-box;
+  padding: 22rpx 24rpx 22rpx 12rpx;
   border-top: 2rpx solid #f2f3f5;
+  background: #fff;
+}
+
+.tag-item.drag-on {
+  box-shadow: 0 8rpx 24rpx rgba(0,0,0,0.12);
+  opacity: 1;
+}
+
+/* 改 flex 子项：与右侧编辑/删除同由 align-items:center 居中，
+   消除「top:50% 相对 padding 盒」与「flex 居中相对 content 盒」因 border-top 差出的 2rpx 错位 */
+.drag-handle {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44rpx;
+  height: 44rpx;
+  font-size: 40rpx;
+  color: #c0c4cc;
+  margin-right: 8rpx;
+  /* ≡ 字形在 em 框内普遍偏下，整体微抬使其视觉中线与右侧「删除」文字对齐 */
+  margin-top: -9rpx;
+}
+
+.drag-handle:active {
+  color: #07c160;
 }
 
 .tag-info {
+  flex: 1;
   display: flex;
   align-items: center;
 }
@@ -31,8 +60,14 @@
 }
 
 .tag-icon {
+  display: inline-block;
+  width: 40rpx;
+  height: 40rpx;
+  line-height: 40rpx;
+  text-align: center;
   font-size: 34rpx;
   margin-right: 14rpx;
+  flex: none;
 }
 
 .tag-name {
@@ -40,6 +75,7 @@
 }
 
 .tag-ops {
+  flex: none;
   display: flex;
   align-items: center;
 }

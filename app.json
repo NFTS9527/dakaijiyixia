@@ -2,7 +2,8 @@
   "pages": [
     "pages/calendar/calendar",
     "pages/tags/tags",
-    "pages/stats/stats"
+    "pages/stats/stats",
+    "pages/cal-demo/cal-demo"
   ],
   "window": {
     "backgroundColor": "#f6f7fb",

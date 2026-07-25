@@ -1,0 +1,83 @@
+/* 极简日历：白底黑字，仅黑白两色，大量留白 */
+.cal {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 24rpx 16rpx;
+  background: #ffffff;
+  color: #000000;
+  font-family: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
+}
+
+.cal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 36rpx;
+}
+
+.cal-title {
+  font-size: 34rpx;
+  font-weight: 500;
+  letter-spacing: 2rpx;
+}
+
+.cal-nav {
+  width: 64rpx;
+  height: 64rpx;
+  line-height: 58rpx;
+  text-align: center;
+  font-size: 44rpx;
+  color: #000000;
+}
+
+.cal-nav:active {
+  opacity: 0.35;
+}
+
+.cal-weekdays {
+  display: flex;
+  margin-bottom: 16rpx;
+}
+
+.cal-weekday {
+  flex: 1;
+  text-align: center;
+  font-size: 24rpx;
+  color: #000000;
+  letter-spacing: 1rpx;
+}
+
+.cal-grid {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.cal-cell {
+  width: 14.2857%;
+  height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.cal-cell text {
+  font-size: 30rpx;
+  color: #000000;
+}
+
+/* 今天：黑色实心圆 + 白字（仍属黑白两色） */
+.cal-cell.is-today text {
+  width: 60rpx;
+  height: 60rpx;
+  line-height: 60rpx;
+  text-align: center;
+  border-radius: 50%;
+  background: #000000;
+  color: #ffffff;
+}
+
+/* 非本月日期留空，保持网格对齐与极简 */
+.cal-cell.is-out {
+  visibility: hidden;
+}
