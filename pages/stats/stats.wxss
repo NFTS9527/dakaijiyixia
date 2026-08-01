@@ -59,12 +59,12 @@
 
 .streak-badge {
   flex: none;
-  font-size: 24rpx;
+  font-size: 26rpx;
   font-weight: 600;
   color: #07c160;
   background: #e8faf0;
   border-radius: 999rpx;
-  padding: 6rpx 18rpx;
+  padding: 8rpx 20rpx;
   line-height: 1.2;
 }
 
@@ -97,14 +97,15 @@
 }
 
 .stat-num {
-  font-size: 44rpx;
+  font-size: 48rpx;
   font-weight: 700;
   color: #07c160;
   line-height: 1.1;
 }
 
 .stat-label {
-  font-size: 24rpx;
+  font-size: 28rpx;
+  font-weight: 500;
   color: #9aa0a6;
   margin-top: 8rpx;
 }
@@ -118,7 +119,8 @@
   align-items: center;
   margin-top: 4rpx;
   color: #b5bac0;
-  font-size: 18rpx;
+  font-size: 22rpx;
+  font-weight: 500;
   line-height: 1.25;
 }
 
@@ -128,7 +130,8 @@
 }
 
 .last-line {
-  font-size: 24rpx;
+  font-size: 28rpx;
+  font-weight: 500;
   margin-top: 20rpx;
   text-align: right;
 }
@@ -139,7 +142,8 @@
 }
 
 .day-avg-line {
-  font-size: 24rpx;
+  font-size: 28rpx;
+  font-weight: 500;
   color: #9aa0a6;
   margin-top: 16rpx;
   text-align: center;
