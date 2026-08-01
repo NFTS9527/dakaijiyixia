@@ -1,8 +1,10 @@
 <view
   class="chip {{active ? 'chip-active' : ''}}"
-  style="background:{{color}}1a; border-color:{{color}}55;"
+  style="background:{{color}}18;"
   bindtap="onTap">
-  <text class="chip-icon" wx:if="{{icon}}">{{icon}}</text>
+  <view wx:if="{{icon}}" class="chip-icon-wrap" style="background:{{color}}28;">
+    <text class="chip-icon">{{icon}}</text>
+  </view>
   <text class="chip-name">{{name}}</text>
   <text class="chip-count" wx:if="{{count > 0}}">×{{count}}</text>
 </view>
