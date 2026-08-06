@@ -16,3 +16,6 @@ Thumbs.db
 
 # 本地调试产物
 debug/
+
+# WorkBuddy 内部运行文件（非小程序代码，勿上传/提交）
+.superpowers-clone/
