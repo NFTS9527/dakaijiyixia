@@ -2,6 +2,18 @@
   "miniprogramRoot": "./",
   "cloudfunctionRoot": "cloudfunctions/",
   "compileType": "miniprogram",
+  "packOptions": {
+    "ignore": [
+      {
+        "type": "folder",
+        "value": ".superpowers-clone"
+      },
+      {
+        "type": "folder",
+        "value": ".workbuddy"
+      }
+    ]
+  },
   "appid": "wx0f8fca5ed3776079",
   "projectname": "checkin-calendar",
   "setting": {

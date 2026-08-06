@@ -5,8 +5,9 @@
 .add-btn {
   background: #07c160;
   color: #fff;
-  font-size: 26rpx;
-  padding: 12rpx 28rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  padding: 14rpx 30rpx;
   border-radius: 999rpx;
 }
 
@@ -14,9 +15,9 @@
   position: relative;
   display: flex;
   align-items: center;
-  height: 92rpx;
+  height: 104rpx;
   box-sizing: border-box;
-  padding: 22rpx 24rpx 22rpx 12rpx;
+  padding: 24rpx 24rpx 24rpx 12rpx;
   border-top: 2rpx solid #f2f3f5;
   background: #fff;
 }
@@ -61,17 +62,18 @@
 
 .tag-icon {
   display: inline-block;
-  width: 40rpx;
-  height: 40rpx;
-  line-height: 40rpx;
+  width: 48rpx;
+  height: 48rpx;
+  line-height: 48rpx;
   text-align: center;
-  font-size: 34rpx;
-  margin-right: 14rpx;
+  font-size: 38rpx;
+  margin-right: 16rpx;
   flex: none;
 }
 
 .tag-name {
-  font-size: 30rpx;
+  font-size: 32rpx;
+  font-weight: 600;
 }
 
 .tag-ops {
@@ -81,7 +83,7 @@
 }
 
 .op {
-  font-size: 26rpx;
+  font-size: 28rpx;
   margin-left: 28rpx;
 }
 
@@ -133,23 +135,33 @@
 .name-input {
   background: #f6f7fb;
   border-radius: 14rpx;
-  padding: 22rpx 24rpx;
-  font-size: 30rpx;
+  padding: 24rpx 24rpx;
+  font-size: 32rpx;
+  font-weight: 600;
+}
+
+.icon-scroll {
+  max-height: 360rpx;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .icon-grid {
   display: flex;
   flex-wrap: wrap;
   gap: 14rpx;
+  width: 100%;
+  padding: 4rpx 2rpx 8rpx;
+  box-sizing: border-box;
 }
 
 .icon-cell {
-  width: 84rpx;
-  height: 84rpx;
-  line-height: 84rpx;
+  width: 92rpx;
+  height: 92rpx;
+  line-height: 92rpx;
   text-align: center;
-  font-size: 40rpx;
-  border-radius: 16rpx;
+  font-size: 44rpx;
+  border-radius: 18rpx;
   background: #f6f7fb;
 }
 
@@ -185,9 +197,10 @@
 .btn {
   flex: 1;
   text-align: center;
-  padding: 24rpx 0;
+  padding: 26rpx 0;
   border-radius: 16rpx;
-  font-size: 30rpx;
+  font-size: 32rpx;
+  font-weight: 600;
 }
 
 .cancel {

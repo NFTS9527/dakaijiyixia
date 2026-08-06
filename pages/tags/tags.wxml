@@ -34,12 +34,14 @@
       <input class="name-input" placeholder="例如：喝水 / 运动 / 读书" value="{{form.name}}" bindinput="onNameInput" maxlength="10" />
 
       <view class="field-label">图标</view>
-      <view class="icon-grid">
-        <view
-          wx:for="{{icons}}" wx:key="*this"
-          class="icon-cell {{form.icon === item ? 'icon-on' : ''}}"
-          bindtap="selectIcon" data-icon="{{item}}">{{item}}</view>
-      </view>
+      <scroll-view class="icon-scroll" scroll-y enable-flex>
+        <view class="icon-grid">
+          <view
+            wx:for="{{icons}}" wx:key="*this"
+            class="icon-cell {{form.icon === item ? 'icon-on' : ''}}"
+            bindtap="selectIcon" data-icon="{{item}}">{{item}}</view>
+        </view>
+      </scroll-view>
 
       <view class="field-label">颜色</view>
       <view class="color-row">
