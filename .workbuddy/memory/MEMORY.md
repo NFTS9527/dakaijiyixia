@@ -13,4 +13,9 @@
 - **体验版白屏根因**：mp 后台「版本管理 → 体验版 → 修改页面路径」被设成 `pages/index/index`（项目无此页），改成 `pages/calendar/calendar` 解决。此配置在平台侧、不随重传更新。
 - tabBar 用 6 个占位 PNG（`images/tab-*.png`），需用户替换为正式图标。
 - GitHub 推送（私有仓 `NFTS9527/dakaijiyixia`）正常：`dev` 自动备份每次改动、`master` 仅用户说「发布」才合并；本机用内嵌 token 的 remote URL 可直推（无需手动）。
-- **GitHub 连接会间歇性失败**（`Connection was reset` / `CONNECT tunnel failed 502`），未必真失败：判断依据是 push 输出里的 `old..new dev -> dev` 这行。失败时隔一会儿重试即可，勿改配置；失败时 `git status -sb` 会误显示 `[gone]`。
+- **GitHub 网络必须走本机代理**：环境变量 `HTTP_PROXY/HTTPS_PROXY=http://127.0.0.1:51721`，由 `sandbox-cli.exe`（WorkBuddy 自带组件）提供。**禁用代理直连不通**（443 超时）。
+  - 代理故障时的报错马甲：`Connection was reset` / `CONNECT tunnel failed, response 502` / `schannel: failed to receive handshake`。
+  - 判断推送是否成功**只看 push 输出里的 `old..new dev -> dev` 这行**；失败时本地 remote-tracking refs 会丢失，`git status -sb` 误显示 `[gone]`。
+  - 应对：失败就隔几秒重试；连续失败是代理组件本身坏了 → 重启 WorkBuddy 后重推，**不要改 git 配置或 remote URL**。
+- **⚠️ 切换 git 分支会把 `.workbuddy/memory/` 下部分文件从磁盘抹掉**（已发生两次：文件在两端分支树里都有，但 checkout 后磁盘副本消失，`git status` 显示 D）。
+  - 每次 dev↔master 合并发布后必须检查，用 `git checkout -- .workbuddy/memory/` 即可恢复，并用 `git status --short .workbuddy/memory/` 确认输出为空。
