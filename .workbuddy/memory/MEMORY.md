@@ -13,3 +13,4 @@
 - **体验版白屏根因**：mp 后台「版本管理 → 体验版 → 修改页面路径」被设成 `pages/index/index`（项目无此页），改成 `pages/calendar/calendar` 解决。此配置在平台侧、不随重传更新。
 - tabBar 用 6 个占位 PNG（`images/tab-*.png`），需用户替换为正式图标。
 - GitHub 推送（私有仓 `NFTS9527/dakaijiyixia`）正常：`dev` 自动备份每次改动、`master` 仅用户说「发布」才合并；本机用内嵌 token 的 remote URL 可直推（无需手动）。
+- **GitHub 连接会间歇性失败**（`Connection was reset` / `CONNECT tunnel failed 502`），未必真失败：判断依据是 push 输出里的 `old..new dev -> dev` 这行。失败时隔一会儿重试即可，勿改配置；失败时 `git status -sb` 会误显示 `[gone]`。
