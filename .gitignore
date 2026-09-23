@@ -19,3 +19,6 @@ debug/
 
 # WorkBuddy 内部运行文件（非小程序代码，勿上传/提交）
 .superpowers-clone/
+
+# 本地整机备份包（含 .git，体积大，勿提交/勿上传）
+*backup*.zip

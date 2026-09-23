@@ -11,6 +11,10 @@
       {
         "type": "folder",
         "value": ".workbuddy"
+      },
+      {
+        "type": "suffix",
+        "value": "zip"
       }
     ]
   },
