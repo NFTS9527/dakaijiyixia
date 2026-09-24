@@ -3,8 +3,12 @@
   <view class="card cal-card">
     <view class="cal-head row between">
       <view class="nav-btn" bindtap="changeMonth" data-delta="-1">‹</view>
-      <view class="cal-title cal-title-tap" bindtap="openPicker">
-        {{year}}年{{month}}月<text class="caret">▾</text>
+      <view class="cal-mid">
+        <view class="cal-title cal-title-tap" bindtap="openPicker">
+          {{year}}年{{month}}月<text class="caret">▾</text>
+        </view>
+        <!-- 不在当前月时才出现，避免与「今天」重复 -->
+        <view wx:if="{{year !== todayYear || month !== todayMonth}}" class="today-btn" bindtap="backToToday">今天</view>
       </view>
       <view class="nav-btn" bindtap="changeMonth" data-delta="1">›</view>
     </view>
@@ -16,9 +20,9 @@
     <view class="day-grid">
       <view
         wx:for="{{days}}" wx:key="date"
-        class="day-cell {{item && item.isToday ? 'is-today' : ''}} {{item && item.date === selectedDate ? 'is-selected' : ''}}"
+        class="day-cell {{item && item.isToday ? 'is-today' : ''}} {{item && item.date === selectedDate ? 'is-selected' : ''}} {{item && item.isFuture ? 'is-future' : ''}}"
         bindtap="selectDay" data-date="{{item.date}}">
-        <block wx:if="{{item}}">
+        <block wx:if="{{item && !item.empty}}">
           <text class="day-num">{{item.day}}</text>
           <view wx:if="{{item.tags.length}}" class="day-dots">
             <view
@@ -39,6 +43,7 @@
 
     <view wx:if="{{tags.length === 0}}" class="empty">
       <text>还没有标签，去「标签」页添加一个吧～</text>
+      <view class="empty-btn" bindtap="goTags">去添加标签</view>
     </view>
 
       <view wx:else class="chip-wrap">

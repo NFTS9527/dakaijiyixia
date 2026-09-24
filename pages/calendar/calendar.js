@@ -37,6 +37,9 @@ Page({
       year: now.getFullYear(),
       month: now.getMonth() + 1,
       selectedDate: formatDate(now),
+      // 原实现只在打开年月选择器时才写入，导致首屏「今天」标记用的是硬编码初始值
+      todayYear: now.getFullYear(),
+      todayMonth: now.getMonth() + 1,
     });
     this.buildCalendar();
   },
@@ -49,24 +52,34 @@ Page({
   },
 
   // 先加载标签（含 tagColorMap 供日历打点着色），再并行加载其余数据
+  // 说明：loadDayData 已把「当日次数」与「副标题」合并为一次查询，
+  // 刷新从 3 个并发请求降为 2 个，冷启动时体感更快。
   async refresh() {
     await this.loadTags().catch((e) => console.error('loadTags 失败:', e));
     await Promise.all([
-      this.loadSelectedCounts().catch((e) => console.error('loadSelectedCounts 失败:', e)),
+      this.loadDayData().catch((e) => console.error('loadDayData 失败:', e)),
       this.loadMonthCounts().catch((e) => console.error('loadMonthCounts 失败:', e)),
-      this.loadDateInfo().catch((e) => console.error('loadDateInfo 失败:', e)),
     ]);
   },
 
-  // 选中日期下每个标签的副标题：
+  // 选中日期下的「各标签打卡次数 + 当日总数 + 副标题」，一次查询全部算出。
+  // 原实现中 loadSelectedCounts / loadDateInfo 对同一天重复查库两次，合并后少一次网络往返。
+  // 副标题规则：
   //  - 当天：上次 + 最近一次打卡时间(HH:mm)
   //  - 过往且非补卡：当日打卡时间(HH:mm)
   //  - 过往且为补卡：补卡 + 日期(M-D)
-  async loadDateInfo() {
+  async loadDayData() {
     const { selectedDate } = this.data;
     const todayStr = formatDate(new Date());
     const isToday = selectedDate === todayStr;
     const res = await listCheckinsByDate(selectedDate);
+
+    // 1) 各标签当日次数 + 当日总打卡数
+    const counts = {};
+    res.data.forEach((c) => { counts[c.tagId] = (counts[c.tagId] || 0) + 1; });
+    const dayTotal = Object.values(counts).reduce((a, b) => a + b, 0);
+
+    // 2) 副标题
     const byTag = {};
     res.data.forEach((c) => {
       (byTag[c.tagId] = byTag[c.tagId] || []).push(c);
@@ -105,7 +118,8 @@ Page({
         }
       }
     });
-    this.setData({ infoMap, subTypeMap });
+    // 一次性提交四个字段，避免多次 setData 引发的重复渲染
+    this.setData({ selectedCounts: counts, dayTotal, infoMap, subTypeMap });
   },
 
   async loadTags() {
@@ -131,12 +145,26 @@ Page({
     const daysInMonth = new Date(year, month, 0).getDate();
     const todayStr = formatDate(new Date());
     const cells = [];
-    for (let i = 0; i < lead; i++) cells.push(null);
+    // 占位格用带唯一 date 的空对象而不是 null：
+    // 否则 wx:key="date" 在 null 项上取不到值，控制台会刷 key 警告
+    for (let i = 0; i < lead; i++) cells.push({ empty: true, date: 'pad-h' + i });
     for (let d = 1; d <= daysInMonth; d++) {
       const date = formatDate(new Date(year, month - 1, d));
-      cells.push({ date, day: d, inMonth: true, isToday: date === todayStr, count: 0, tags: [] });
+      cells.push({
+        date,
+        day: d,
+        inMonth: true,
+        isToday: date === todayStr,
+        isFuture: date > todayStr, // 未来日期：置灰且不可选中（杜绝"未来打卡"）
+        count: 0,
+        tags: [],
+      });
     }
-    while (cells.length % 7 !== 0) cells.push(null);
+    let tail = 0;
+    while (cells.length % 7 !== 0) {
+      cells.push({ empty: true, date: 'pad-t' + tail });
+      tail += 1;
+    }
     this.setData({ days: cells });
   },
 
@@ -205,8 +233,7 @@ Page({
     });
     this.buildCalendar();
     this.loadMonthCounts().catch((e) => console.error('loadMonthCounts 失败:', e));
-    this.loadSelectedCounts().catch((e) => console.error('loadSelectedCounts 失败:', e));
-    this.loadDateInfo().catch((e) => console.error('loadDateInfo 失败:', e));
+    this.loadDayData().catch((e) => console.error('loadDayData 失败:', e));
   },
 
   // 拦截弹层内容区点击，避免冒泡到遮罩导致误关
@@ -231,19 +258,40 @@ Page({
   selectDay(e) {
     const date = e.currentTarget.dataset.date;
     if (!date) return;
+    // 未来日期直接拒绝选中：既没有数据可看，也避免误点后产生「未来打卡」脏数据
+    if (date > formatDate(new Date())) {
+      wx.showToast({ title: '还没到那天呢', icon: 'none', duration: 1200 });
+      return;
+    }
     this.setData({ selectedDate: date });
-    this.loadSelectedCounts().catch((e) => console.error('loadSelectedCounts 失败:', e));
-    this.loadDateInfo().catch((e) => console.error('loadDateInfo 失败:', e));
+    this.loadDayData().catch((e) => console.error('loadDayData 失败:', e));
   },
 
-  // 选中日期的各标签打卡次数 + 当日总数
-  async loadSelectedCounts() {
-    const { selectedDate } = this.data;
-    const res = await listCheckinsByDate(selectedDate);
-    const counts = {};
-    res.data.forEach((c) => { counts[c.tagId] = (counts[c.tagId] || 0) + 1; });
-    const dayTotal = Object.values(counts).reduce((a, b) => a + b, 0);
-    this.setData({ selectedCounts: counts, dayTotal });
+  // 快捷回到今天（切到别的年月后一键归位）
+  backToToday() {
+    const now = new Date();
+    const selectedDate = formatDate(now);
+    this.setData({
+      year: now.getFullYear(),
+      month: now.getMonth() + 1,
+      selectedDate,
+    });
+    this.buildCalendar();
+    this.loadMonthCounts().catch((e) => console.error('loadMonthCounts 失败:', e));
+    this.loadDayData().catch((e) => console.error('loadDayData 失败:', e));
+  },
+
+  // 空状态一键跳到标签页，省得新用户自己找
+  goTags() {
+    wx.switchTab({ url: '/pages/tags/tags' });
+  },
+
+  onPullDownRefresh() {
+    // 下拉刷新：强制丢弃标签缓存重拉，保证改了标签/别设备打卡后能同步到
+    getApp().globalData.tags = [];
+    Promise.resolve(this.refresh())
+      .catch(() => {})
+      .then(() => wx.stopPullDownRefresh());
   },
 
   // 当月每天打卡总数，用于日历打点
@@ -266,7 +314,7 @@ Page({
       if (dayTagsMap[r.date].indexOf(r.tagId) === -1) dayTagsMap[r.date].push(r.tagId);
     });
     const days = this.data.days.map((c) =>
-      c
+      (c && !c.empty)
         ? { ...c, count: countMap[c.date] || 0, tags: dayTagsMap[c.date] || [] }
         : c
     );
@@ -278,7 +326,19 @@ Page({
     const tagId = e.currentTarget.dataset.tag;
     if (!tagId) return;
     const { selectedDate } = this.data;
-    const isToday = selectedDate === formatDate(new Date());
+    const todayStr = formatDate(new Date());
+    const isToday = selectedDate === todayStr;
+
+    // 兜底拦截：即使通过非常规路径进来，也绝不允许给未来日期写记录
+    if (selectedDate > todayStr) {
+      wx.showToast({ title: '不能给未来日期打卡', icon: 'none', duration: 1200 });
+      return;
+    }
+
+    // 节流 300ms：连点/手抖只会产生一次写库，避免重复计数
+    const now = Date.now();
+    if (this._lastCheckinAt && now - this._lastCheckinAt < 300) return;
+    this._lastCheckinAt = now;
 
     // 乐观更新：先让界面立刻 +1，体感顺滑（适合不限次快速打卡）
     const counts = { ...this.data.selectedCounts };
@@ -308,12 +368,13 @@ Page({
         backfill: !isToday,
       });
       // 写库成功后刷新副标题（上次时间 / 补卡）
-      this.loadDateInfo().catch(() => {});
+      this.loadDayData().catch(() => {});
     } catch (err) {
       console.error('打卡写库失败:', err);
       const detail = err && (err.errMsg || err.message) ? (err.errMsg || err.message) : '未知错误';
       wx.showToast({ title: '未保存: ' + String(detail).slice(0, 24), icon: 'none', duration: 2000 });
-      this.loadSelectedCounts().catch(() => {});
+      // 回滚：以库里的真实数据为准重新同步
+      this.loadDayData().catch(() => {});
       this.loadMonthCounts().catch(() => {});
     }
   },
@@ -349,16 +410,16 @@ Page({
     try {
       const ok = await removeLatestCheckin(tagId, selectedDate);
       if (!ok) {
-        this.loadSelectedCounts().catch(() => {});
+        this.loadDayData().catch(() => {});
         this.loadMonthCounts().catch(() => {});
       } else {
         // 删成功后刷新副标题（如「上次」退回到上一次）
-        this.loadDateInfo().catch(() => {});
+        this.loadDayData().catch(() => {});
       }
     } catch (err) {
       console.error('取消打卡失败:', err);
       wx.showToast({ title: '网络异常，取消未生效', icon: 'none' });
-      this.loadSelectedCounts().catch(() => {});
+      this.loadDayData().catch(() => {});
       this.loadMonthCounts().catch(() => {});
     }
   },

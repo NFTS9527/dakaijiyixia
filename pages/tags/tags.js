@@ -149,10 +149,17 @@ Page({
     try {
       await getTags().doc(id).remove();
 
-      // 级联删除该标签的全部打卡记录
-      const records = await fetchAll(getCheckins(), { tagId: id });
-      for (const r of records) {
-        await getCheckins().doc(r._id).remove();
+      // 级联删除该标签的全部打卡记录：
+      // 优先 where().remove() 一次性批量删除——原实现逐条删除，每条一次网络往返，
+      // 记录上百条时要等几十秒；极端环境下批量不可用则回退逐条（并发）删除，保证功能不丢。
+      try {
+        await getCheckins().where({ tagId: id }).remove();
+      } catch (e) {
+        console.warn('批量删除打卡记录失败，回退逐条删除:', e);
+        const records = await fetchAll(getCheckins(), { tagId: id });
+        await Promise.all(records.map((r) =>
+          getCheckins().doc(r._id).remove().catch(() => null)
+        ));
       }
 
       getApp().globalData.tags = [];

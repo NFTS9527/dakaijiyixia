@@ -1,5 +1,6 @@
 const dateUtil = require('../../utils/date');
-const { getTags, persistTagOrder } = require('../../utils/cloud');
+// listTags 带冷启动重试，比裸 get() 更稳（原实现未走重试封装，冷启动易超时）
+const { listTags, persistTagOrder } = require('../../utils/cloud');
 const sorter = require('../../utils/sortable');
 
 // 包装 callFunction，加手动超时，避免函数未部署时一直转圈
@@ -31,11 +32,12 @@ Page({
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({ selected: 2 });
     }
-    this.loadStats();
+    // 已有数据时静默刷新：避免每次切 tab 都闪一次 loading
+    this.loadStats(this.data.list.length > 0);
   },
 
   onPullDownRefresh() {
-    this.loadStats().then(() => wx.stopPullDownRefresh());
+    this.loadStats(true).then(() => wx.stopPullDownRefresh());
   },
 
   // 拖拽手柄事件（委托到通用 sorter）
@@ -54,12 +56,12 @@ Page({
     }
   },
 
-  async loadStats() {
-    wx.showLoading({ title: '加载中' });
+  async loadStats(silent) {
+    if (!silent) wx.showLoading({ title: '加载中' });
     try {
       const [statRes, tagRes] = await Promise.all([
         callGetStats(),
-        getTags().orderBy('order', 'asc').get(),
+        listTags(),
       ]);
 
       const statMap = {};

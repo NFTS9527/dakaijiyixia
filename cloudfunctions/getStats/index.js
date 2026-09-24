@@ -3,6 +3,7 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 
 const db = cloud.database();
 const $ = db.command.aggregate;
+const _ = db.command; // 普通查询操作符（用于 match 阶段）
 
 function pad(n) {
   return n < 10 ? '0' + n : '' + n;
@@ -16,10 +17,12 @@ function fmt(d) {
 function computeStreak(dates) {
   if (!dates || dates.length === 0) return 0;
   const sorted = [...dates].sort().reverse(); // 降序：最新在前
+  // 与前端 date.js 保持一致：用 / 分隔解析为本地时间，规避 UTC 偏移导致的跨日误差
+  const toLocal = (s) => new Date(String(s).replace(/-/g, '/'));
   let streak = 1;
   for (let i = 1; i < sorted.length; i++) {
-    const prev = new Date(sorted[i - 1]);
-    const cur = new Date(sorted[i]);
+    const prev = toLocal(sorted[i - 1]);
+    const cur = toLocal(sorted[i]);
     const diffDays = Math.round((prev - cur) / 86400000);
     if (diffDays === 1) streak++;
     else break;
@@ -43,10 +46,13 @@ exports.main = async () => {
   const monthStart = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-01`;
   const yearStart = `${now.getFullYear()}-01-01`;
 
+  // 只统计「今天及以前」的记录：
+  // 若不过滤，历史上的「未来日期补卡」会把未来打卡也算进本周/本月/今年，口径失真。
+  // 放在 match 阶段统一过滤，today/week/month/year/total/首末日期/连续天数全部自动受益。
   const res = await db
     .collection('checkins')
     .aggregate()
-    .match({ _openid: OPENID })
+    .match({ _openid: OPENID, date: _.lte(today) })
     .group({
       _id: '$tagId',
       today: $.sum($.cond([$.eq(['$date', today]), 1, 0])),

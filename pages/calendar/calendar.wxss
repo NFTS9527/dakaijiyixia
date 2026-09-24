@@ -29,6 +29,26 @@
   transform: translateY(2rpx);
 }
 
+/* 标题 + 「今天」快捷按钮（竖向居中排，避免挤占左右翻月箭头） */
+.cal-mid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4rpx;
+}
+
+.today-btn {
+  font-size: 20rpx;
+  color: #07c160;
+  background: #e8f7ee;
+  padding: 2rpx 16rpx;
+  border-radius: 999rpx;
+}
+
+.today-btn:active {
+  background: #d4efe0;
+}
+
 /* ===== 年月选择器弹层 ===== */
 .picker-mask {
   position: fixed;
@@ -224,6 +244,27 @@
   background: #e8f7ee;
   color: #07c160;
   font-weight: 700;
+}
+
+/* 未来日期：置灰表示不可选，避免用户误以为可以提前打卡 */
+.is-future .day-num {
+  color: #c8ccd1;
+  font-weight: 400;
+}
+
+/* 空状态下的引导按钮 */
+.empty-btn {
+  margin-top: 20rpx;
+  display: inline-block;
+  padding: 12rpx 32rpx;
+  font-size: 26rpx;
+  color: #fff;
+  background: #07c160;
+  border-radius: 999rpx;
+}
+
+.empty-btn:active {
+  background: #06ad56;
 }
 
 .day-dots {
