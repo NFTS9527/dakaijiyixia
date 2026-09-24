@@ -1,6 +1,16 @@
+/* host 默认为 flex 容器：
+   - 打卡页给 host 加 .line-chip{flex:1} 后，胶囊撑满格子 → 同列所有胶囊严格等宽；
+   - 标签页预览（.preview 是 flex+center）host 宽度仍由内容决定，胶囊保持自然宽，不受影响。 */
+:host {
+  display: flex;
+  min-width: 0;
+}
+
 .chip {
   position: relative;
-  display: inline-flex;
+  display: flex;
+  /* host 撑满时胶囊跟随等宽，内容居中才不会挤在左侧 */
+  justify-content: center;
   align-items: center;
   /* 上下 16 + 字号行高 40 = 72rpx 总高；取偶数避免半像素 */
   padding: 16rpx 28rpx;
@@ -9,6 +19,7 @@
      之前只有 10% 透明的底、没有任何边，胶囊在白卡片上「飘」着没有落点。 */
   border: 2rpx solid transparent;
   box-sizing: border-box;
+  min-width: 0;
   font-size: 32rpx;
   font-weight: 500;
 }

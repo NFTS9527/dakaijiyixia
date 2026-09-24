@@ -312,18 +312,23 @@
 }
 
 .chip-wrap {
-  display: flex;
-  flex-wrap: wrap;
-  /* 行列间距统一，不再为「悬浮的撤销钮」留 44rpx 的猜值列间距 */
-  gap: var(--s2) var(--s2);
+  /* 两列等宽 grid：每格宽度恒为 (卡片内宽 - 列间距)/2，
+     与该行是否带撤销钮、胶囊文字长短全部无关 ——
+     之前 flex-wrap 下行宽由内容决定，带「−」的行更宽，
+     会把「−」顶到下一列手柄上、两列起点参差。 */
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--s2) var(--s3);
   margin: var(--s4) 0 var(--s3);
 }
 
 .chip-row {
+  /* grid item 宽度已固定为半格，行内不再由内容撑宽 */
   display: flex;
   align-items: flex-start;
   gap: var(--s1);
   box-sizing: border-box;
+  min-width: 0;
   /* 行不再需要 padding-left：手柄已是真实子项，占自己的位置，
      因此所有胶囊共享同一条左基准线（= 卡片内边距 + 手柄宽 + 间距） */
   margin: 0;
@@ -369,9 +374,11 @@
 }
 
 .chip-stack {
+  /* 占满手柄以外的整格宽度，chip-line 才能把胶囊+撤销钮铺满 */
+  flex: 1;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: stretch;
   min-width: 0;
 }
 
@@ -380,6 +387,14 @@
   display: flex;
   align-items: center;
   gap: var(--s1);
+  width: 100%;
+}
+
+/* 胶囊 host 撑满 chip-line 的剩余宽度（撤销钮槽固定 48rpx）：
+   同一列内所有胶囊等宽、「−」永远贴在同一条右缘线上 */
+.line-chip {
+  flex: 1;
+  min-width: 0;
 }
 
 /* 槽位宽度恒定：撤销钮出现/消失不会改变行宽，杜绝打卡瞬间列表重排抖动 */

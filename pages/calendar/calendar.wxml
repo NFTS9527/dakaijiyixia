@@ -60,6 +60,7 @@
                由 flex 的 align-items:center 保证它与胶囊严格共中线 -->
           <view class="chip-line">
             <tag-chip
+              class="line-chip"
               name="{{item.name}}"
               color="{{item.color}}"
               icon="{{item.icon}}"
