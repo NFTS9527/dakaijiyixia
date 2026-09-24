@@ -24,5 +24,12 @@
   曾加 `"lazyCodeLoading": "components"` 想做按需注入，结果用户开发者工具按**对象**解析该字段，
   报 `app.json: lazyCodeLoading.requiredComponents 不能为空`，项目直接打不开。
   本项目主包仅 150KB（限制 2MB），按需注入收益可忽略，**不要再加**。已移除（提交 5ffa3c3）。
+- **⚠️ `[渲染层错误] Listener added for a 'DOMNodeRemoved' mutation event` 是工具噪音，不要排查业务代码**（2026-09-24 确认）：
+  Chromium 已移除 DOM Mutation Events（见 chromestatus.com/feature/5083947249172480），微信开发者工具的 WebView
+  内部代码（热重载 / WXML 面板 / 基础库）仍在注册该事件，于是内核抛 `[Deprecation]` 警告。
+  - 判定依据：本项目零第三方依赖（无 node_modules、无 echarts/f2），业务代码不含任何 `document.`/`addEventListener`；
+    Taro 官方 issue #16421 也是同一种警告，同样来自框架内部。
+  - 影响：**仅开发者工具控制台可见，真机预览与线上不会出现**，不影响功能、不影响上传。
+  - 处理：**忽略**。它反而说明工具/基础库是新版。不要为此改配置或改代码。
 - **⚠️ 切换 git 分支会把 `.workbuddy/memory/` 下部分文件从磁盘抹掉**（已发生两次：文件在两端分支树里都有，但 checkout 后磁盘副本消失，`git status` 显示 D）。
   - 每次 dev↔master 合并发布后必须检查，用 `git checkout -- .workbuddy/memory/` 即可恢复，并用 `git status --short .workbuddy/memory/` 确认输出为空。
