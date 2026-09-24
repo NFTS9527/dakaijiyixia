@@ -24,10 +24,11 @@
       <view class="trend-foot muted">点柱子看当天次数</view>
     </view>
 
-    <view wx:for="{{list}}" wx:key="_id" class="card stat-card {{index===dragIndex?'drag-on':''}}" style="transform:translateY({{sortOffset[index]}}px); z-index:{{index===dragIndex?100:1}}">
-      <view class="stat-head row between">
+    <!-- transform 仅在拖拽中的那一项输出，避免所有卡片常驻合成层导致文字发虚 -->
+    <view wx:for="{{list}}" wx:key="_id" class="card stat-card {{index===dragIndex?'drag-on':''}}" style="{{index===dragIndex ? 'transform:translateY('+sortOffset[index]+'px);z-index:100' : ''}}">
+      <view class="stat-head">
         <view class="drag-handle" bindtouchstart="sortStart" catchtouchmove="sortMove" bindtouchend="sortEnd" data-index="{{index}}">≡</view>
-        <view class="row">
+        <view class="stat-name-row">
           <view class="dot" style="background:{{item.color}}"></view>
           <view class="stat-icon">{{item.icon}}</view>
           <text class="stat-name">{{item.name}}</text>

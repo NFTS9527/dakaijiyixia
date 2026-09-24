@@ -34,26 +34,26 @@
   opacity: 0.35;
 }
 
+/* 表头与日期格统一用同一套 grid，保证列中心严格重合
+   （旧写法是 表头 flex:1 + 格子 width:14.2857%，百分比取整残差会让两边错位） */
+.cal-weekdays,
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+
 .cal-weekdays {
-  display: flex;
   margin-bottom: 16rpx;
 }
 
 .cal-weekday {
-  flex: 1;
   text-align: center;
   font-size: 24rpx;
   color: #000000;
   letter-spacing: 1rpx;
 }
 
-.cal-grid {
-  display: flex;
-  flex-wrap: wrap;
-}
-
 .cal-cell {
-  width: 14.2857%;
   height: 88rpx;
   display: flex;
   align-items: center;

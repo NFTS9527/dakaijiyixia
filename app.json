@@ -6,7 +6,7 @@
     "pages/cal-demo/cal-demo"
   ],
   "window": {
-    "backgroundColor": "#f6f7fb",
+    "backgroundColor": "#f2f4f7",
     "backgroundTextStyle": "dark",
     "navigationBarBackgroundColor": "#ffffff",
     "navigationBarTitleText": "打开记一下",
@@ -14,10 +14,10 @@
   },
   "tabBar": {
     "custom": false,
-    "color": "#9aa0a6",
+    "color": "#8b9199",
     "selectedColor": "#07c160",
     "backgroundColor": "#ffffff",
-    "borderStyle": "black",
+    "borderStyle": "white",
     "list": [
       {
         "pagePath": "pages/calendar/calendar",

@@ -1,34 +1,56 @@
 .head {
-  margin-bottom: 12rpx;
+  margin-bottom: var(--s2);
 }
 
 .add-btn {
-  background: #07c160;
+  flex: none;
+  background: var(--brand);
   color: #fff;
   font-size: 28rpx;
-  font-weight: 600;
-  padding: 14rpx 30rpx;
+  font-weight: 500;
+  padding: 12rpx var(--s4);
   border-radius: 999rpx;
+  line-height: 1.25;
 }
 
+.add-btn:active {
+  background: var(--brand-ink);
+}
+
+/* ============================================================
+   标签行
+   ============================================================ */
 .tag-item {
   position: relative;
   display: flex;
   align-items: center;
   height: 104rpx;
   box-sizing: border-box;
-  padding: 24rpx 24rpx 24rpx 12rpx;
-  border-top: 2rpx solid #f2f3f5;
-  background: #fff;
+  padding: 0 var(--s3) 0 var(--s1);
+  background: var(--surface);
+}
+
+/* 分隔线改用绝对定位的伪元素：
+   若用 border-top，在 box-sizing:border-box 下 content box 会比 border box 少 2rpx
+   且起始位置下移，flex 的 align-items:center 就整体偏 1rpx（原来正是靠
+   margin-top:-9rpx 之类的手感值去凑）。伪元素完全不参与布局，居中是精确的。 */
+.tag-item + .tag-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2rpx;
+  background: var(--line);
 }
 
 .tag-item.drag-on {
-  box-shadow: 0 8rpx 24rpx rgba(0,0,0,0.12);
-  opacity: 1;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.12);
+  border-radius: var(--r-inner);
 }
 
-/* 改 flex 子项：与右侧编辑/删除同由 align-items:center 居中，
-   消除「top:50% 相对 padding 盒」与「flex 居中相对 content 盒」因 border-top 差出的 2rpx 错位 */
+/* 手柄是真实 flex 子项，由 align-items:center 与整行共中线，
+   不再需要 margin-top 硬凑字形偏移。 */
 .drag-handle {
   flex: none;
   display: flex;
@@ -36,44 +58,48 @@
   justify-content: center;
   width: 44rpx;
   height: 44rpx;
-  font-size: 40rpx;
-  color: #c0c4cc;
-  margin-right: 8rpx;
-  /* ≡ 字形在 em 框内普遍偏下，整体微抬使其视觉中线与右侧「删除」文字对齐 */
-  margin-top: -9rpx;
+  font-size: 32rpx;
+  color: #c4c8ce;
+  margin-right: var(--s1);
+  line-height: 1;
 }
 
 .drag-handle:active {
-  color: #07c160;
+  color: var(--brand);
 }
 
 .tag-info {
   flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
 }
 
 .dot {
+  flex: none;
   width: 20rpx;
   height: 20rpx;
   border-radius: 50%;
-  margin-right: 16rpx;
+  margin-right: var(--s2);
 }
 
 .tag-icon {
-  display: inline-block;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 48rpx;
   height: 48rpx;
-  line-height: 48rpx;
-  text-align: center;
-  font-size: 38rpx;
-  margin-right: 16rpx;
-  flex: none;
+  font-size: 34rpx;
+  margin-right: var(--s2);
+  line-height: 1.2;
 }
 
 .tag-name {
   font-size: 32rpx;
-  font-weight: 600;
+  font-weight: 500;
+  color: var(--t1);
+  line-height: 1.25;
 }
 
 .tag-ops {
@@ -84,21 +110,28 @@
 
 .op {
   font-size: 28rpx;
-  margin-left: 28rpx;
+  font-weight: 400;
+  margin-left: var(--s4);
+  line-height: 1.25;
 }
 
 .op.edit {
-  color: #10aeff;
+  color: var(--link);
 }
 
 .op.del {
-  color: #ee0a24;
+  color: var(--danger);
 }
 
-/* 弹窗 */
+/* ============================================================
+   新建 / 编辑弹窗
+   ============================================================ */
 .mask {
   position: fixed;
-  left: 0; top: 0; right: 0; bottom: 0;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
   background: rgba(0, 0, 0, 0.45);
   display: flex;
   align-items: flex-end;
@@ -107,37 +140,44 @@
 
 .sheet {
   width: 100%;
-  background: #fff;
-  border-radius: 28rpx 28rpx 0 0;
-  padding: 36rpx 32rpx calc(36rpx + env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-radius: 32rpx 32rpx 0 0;
+  padding: var(--s5) var(--s5) calc(var(--s5) + env(safe-area-inset-bottom));
   box-sizing: border-box;
 }
 
 .sheet-title {
   font-size: 32rpx;
-  font-weight: 600;
+  font-weight: 500;
   text-align: center;
-  margin-bottom: 24rpx;
+  margin-bottom: var(--s4);
+  line-height: 1.25;
 }
 
 .preview {
   display: flex;
   justify-content: center;
-  margin-bottom: 24rpx;
+  margin-bottom: var(--s4);
 }
 
 .field-label {
   font-size: 26rpx;
-  color: #9aa0a6;
-  margin: 20rpx 0 14rpx;
+  font-weight: 400;
+  color: var(--t2);
+  margin: var(--s3) 0 var(--s2);
+  line-height: 1.3;
 }
 
 .name-input {
-  background: #f6f7fb;
-  border-radius: 14rpx;
-  padding: 24rpx 24rpx;
+  background: var(--surface-2);
+  border: 2rpx solid var(--line);
+  border-radius: var(--r-ctl);
+  padding: var(--s3) var(--s3);
   font-size: 32rpx;
-  font-weight: 600;
+  font-weight: 500;
+  color: var(--t1);
+  height: 88rpx;
+  box-sizing: border-box;
 }
 
 .icon-scroll {
@@ -147,33 +187,39 @@
 }
 
 .icon-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14rpx;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: var(--s2);
   width: 100%;
-  padding: 4rpx 2rpx 8rpx;
+  padding: var(--s1) 0 var(--s2);
   box-sizing: border-box;
 }
 
+/* 图标格：列宽由 grid 严格均分成 6 列，不再靠 width:92rpx + flex-wrap 拼
+   （那样最后一列会因余数对不齐）。高度写死而不用 aspect-ratio —— 后者在
+   iOS 15 以下的 WebView 不支持，会导致格子塌陷。 */
 .icon-cell {
-  width: 92rpx;
-  height: 92rpx;
-  line-height: 92rpx;
-  text-align: center;
-  font-size: 44rpx;
-  border-radius: 18rpx;
-  background: #f6f7fb;
+  height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40rpx;
+  border-radius: var(--r-inner);
+  background: var(--surface-2);
+  border: 2rpx solid transparent;
+  box-sizing: border-box;
+  line-height: 1.2;
 }
 
 .icon-on {
-  background: #e6fff0;
-  box-shadow: inset 0 0 0 3rpx #07c160;
+  background: var(--brand-wash);
+  border-color: var(--brand);
 }
 
 .color-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 20rpx;
+  gap: var(--s3);
 }
 
 .color-dot {
@@ -185,30 +231,36 @@
 }
 
 .color-on {
-  border-color: #1f2329;
+  border-color: var(--t1);
 }
 
 .sheet-actions {
   display: flex;
-  gap: 20rpx;
-  margin-top: 36rpx;
+  gap: var(--s3);
+  margin-top: var(--s5);
 }
 
 .btn {
   flex: 1;
   text-align: center;
-  padding: 26rpx 0;
-  border-radius: 16rpx;
+  padding: var(--s3) 0;
+  border-radius: var(--r-ctl);
   font-size: 32rpx;
-  font-weight: 600;
+  font-weight: 500;
+  line-height: 1.4;
 }
 
 .cancel {
-  background: #f2f3f5;
-  color: #1f2329;
+  background: var(--surface-2);
+  color: var(--t1);
+  border: 2rpx solid var(--line);
 }
 
 .confirm {
-  background: #07c160;
+  background: var(--brand);
   color: #fff;
+}
+
+.confirm:active {
+  background: var(--brand-ink);
 }

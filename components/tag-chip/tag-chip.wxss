@@ -1,22 +1,51 @@
 .chip {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  padding: 18rpx 30rpx;
+  /* 上下 16 + 字号行高 40 = 72rpx 总高；取偶数避免半像素 */
+  padding: 16rpx 28rpx;
   border-radius: 999rpx;
-  border: none;
+  /* 实色描边：给胶囊一个明确的边界。
+     之前只有 10% 透明的底、没有任何边，胶囊在白卡片上「飘」着没有落点。 */
+  border: 2rpx solid transparent;
+  box-sizing: border-box;
   font-size: 32rpx;
-  font-weight: 600;
-  line-height: 1;
-  transition: transform 0.08s ease;
-  box-shadow: 0 1rpx 5rpx rgba(0, 0, 0, 0.04);
+  font-weight: 500;
 }
 
-.chip:active {
-  transform: scale(0.97);
+/* 按压反馈：用一层半透明黑「压深」底色，绝不用 transform: scale 或 filter。
+   —— scale / filter 都会让元素进入合成层重新栅格化，按下瞬间文字明显发虚（毛边）。
+   只改背景色不碰文字，就不会有重新栅格化。 */
+.chip::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: inherit;
+  background: transparent;
+  pointer-events: none;
+  z-index: 0;
 }
 
+.chip:active::before {
+  background: rgba(31, 35, 41, 0.07);
+}
+
+/* ⚠️ 必须把子内容提到遮罩之上：
+   ::before 是定位元素，而子内容默认非定位 —— 按 CSS 层叠规则，
+   定位元素会盖在非定位元素之上，遮罩就会糊住文字（看起来又脏又虚）。
+   给子内容 position:relative + z-index:1，让它们稳定排在遮罩之上。 */
+.chip > view,
+.chip > text {
+  position: relative;
+  z-index: 1;
+}
+
+/* 选中态用内环表达，不改变 border 宽度（改宽度会挤压内容、让文字位移） */
 .chip-active {
-  box-shadow: inset 0 0 0 3rpx rgba(0, 0, 0, 0.05);
+  box-shadow: inset 0 0 0 2rpx rgba(31, 35, 41, 0.1);
 }
 
 .chip-icon-wrap {
@@ -33,15 +62,19 @@
 .chip-icon {
   display: block;
   font-size: 32rpx;
-  line-height: 1;
+  /* emoji 字形高于 em 框，line-height:1 会被切顶；放到 1.2 让字形完整落在圆内居中 */
+  line-height: 1.2;
 }
 
 .chip-name {
-  color: #2a2a28;
+  /* 中文行高必须 > 1：中文字形高度约 1.2em，line-height:1 会让字形溢出 line box，
+     在 flex 居中时表现为「文字不在胶囊正中」，同时上下被裁切出毛边感。 */
+  line-height: 1.25;
+  font-weight: 500;
 }
 
 .chip-count {
   margin-left: 12rpx;
-  color: #07c160;
-  font-weight: 600;
+  font-weight: 700;
+  line-height: 1.25;
 }

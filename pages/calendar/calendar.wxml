@@ -47,20 +47,31 @@
     </view>
 
       <view wx:else class="chip-wrap">
-      <view wx:for="{{tags}}" wx:key="_id" class="chip-row {{index===dragIndex?'drag-on':''}}" style="transform:translateY({{sortOffset[index]}}px); z-index:{{index===dragIndex?100:1}}">
+      <!-- 关键：transform 只在「正在拖拽的那一行」输出。
+           原先每一行都带 transform:translateY(0px)，会让文字常驻合成层重新栅格化 →
+           全局性发虚（毛边的隐蔽元凶）。现在未拖拽的行完全没有 transform。 -->
+      <view
+        wx:for="{{tags}}" wx:key="_id"
+        class="chip-row {{index===dragIndex?'drag-on':''}}"
+        style="{{index===dragIndex ? 'transform:translateY('+sortOffset[index]+'px);z-index:100' : ''}}">
+        <view class="drag-handle" bindtouchstart="sortStart" catchtouchmove="sortMove" bindtouchend="sortEnd" data-index="{{index}}">≡</view>
         <view class="chip-stack">
-          <view class="chip-body">
-            <view class="drag-handle" bindtouchstart="sortStart" catchtouchmove="sortMove" bindtouchend="sortEnd" data-index="{{index}}">≡</view>
+          <!-- 撤销钮放进正常流（不再 absolute + translateY），
+               由 flex 的 align-items:center 保证它与胶囊严格共中线 -->
+          <view class="chip-line">
             <tag-chip
               name="{{item.name}}"
               color="{{item.color}}"
               icon="{{item.icon}}"
               count="{{selectedCounts[item._id] || 0}}"
               bind:check="doCheckin" data-tag="{{item._id}}" />
-            <view
-              wx:if="{{selectedCounts[item._id] > 0}}"
-              class="minus-btn"
-              catchtap="undoCheckin" data-tag="{{item._id}}">−</view>
+            <!-- 槽位恒定存在：撤销钮隐藏时也占位，行宽不因打卡而突变，避免换行抖动 -->
+            <view class="minus-slot">
+              <view
+                wx:if="{{selectedCounts[item._id] > 0}}"
+                class="minus-btn"
+                catchtap="undoCheckin" data-tag="{{item._id}}">−</view>
+            </view>
           </view>
           <view wx:if="{{infoMap[item._id]}}" class="chip-ago {{subTypeMap[item._id] === 'backfill' ? 'chip-backfill' : ''}}">{{infoMap[item._id]}}</view>
         </view>
