@@ -20,5 +20,9 @@
   - 代理故障时的报错马甲：`Connection was reset` / `CONNECT tunnel failed, response 502` / `schannel: failed to receive handshake`。
   - 判断推送是否成功**只看 push 输出里的 `old..new dev -> dev` 这行**；失败时本地 remote-tracking refs 会丢失，`git status -sb` 误显示 `[gone]`。
   - 应对：失败就隔几秒重试；连续失败是代理组件本身坏了 → 重启 WorkBuddy 后重推，**不要改 git 配置或 remote URL**。
+- **⚠️ 不要给 app.json 加 `lazyCodeLoading`**（2026-09-24 踩坑）：
+  曾加 `"lazyCodeLoading": "components"` 想做按需注入，结果用户开发者工具按**对象**解析该字段，
+  报 `app.json: lazyCodeLoading.requiredComponents 不能为空`，项目直接打不开。
+  本项目主包仅 150KB（限制 2MB），按需注入收益可忽略，**不要再加**。已移除（提交 5ffa3c3）。
 - **⚠️ 切换 git 分支会把 `.workbuddy/memory/` 下部分文件从磁盘抹掉**（已发生两次：文件在两端分支树里都有，但 checkout 后磁盘副本消失，`git status` 显示 D）。
   - 每次 dev↔master 合并发布后必须检查，用 `git checkout -- .workbuddy/memory/` 即可恢复，并用 `git status --short .workbuddy/memory/` 确认输出为空。
