@@ -30,9 +30,12 @@ function computeStreak(dates) {
   return streak;
 }
 
+// 趋势图回看天数
+const TREND_DAYS = 14;
+
 exports.main = async () => {
   const { OPENID } = cloud.getWXContext();
-  if (!OPENID) return [];
+  if (!OPENID) return { list: [], daily: [] };
 
   const now = new Date();
   const today = fmt(now);
@@ -72,7 +75,7 @@ exports.main = async () => {
     })
     .end();
 
-  return (res.list || []).map((item) => ({
+  const list = (res.list || []).map((item) => ({
     _id: item._id,
     today: item.today,
     week: item.week,
@@ -86,4 +89,27 @@ exports.main = async () => {
     lastDateExclToday: item.lastDateExclToday || null,
     streak: computeStreak(item.dates),
   }));
+
+  // 近 N 天每日打卡次数（跨标签汇总），供统计页画趋势图。
+  // 与上面的聚合共用一次调用，前端不需要额外发请求。
+  const trendStart = fmt(new Date(now.getTime() - (TREND_DAYS - 1) * 86400000));
+  const dailyRes = await db
+    .collection('checkins')
+    .aggregate()
+    .match({ _openid: OPENID, date: _.gte(trendStart).and(_.lte(today)) })
+    .group({ _id: '$date', count: $.sum(1) })
+    .sort({ _id: 1 })
+    .end();
+
+  const dailyMap = {};
+  (dailyRes.list || []).forEach((d) => { dailyMap[d._id] = d.count; });
+
+  // 补齐空缺日期为 0，保证前端拿到的是连续 N 天（断打卡的日子也要有一根空柱）
+  const daily = [];
+  for (let i = TREND_DAYS - 1; i >= 0; i--) {
+    const key = fmt(new Date(now.getTime() - i * 86400000));
+    daily.push({ date: key, count: dailyMap[key] || 0 });
+  }
+
+  return { list, daily };
 };

@@ -4,6 +4,26 @@
   <view wx:elif="{{list.length === 0}}" class="empty">还没有标签，去「标签」页添加后开始打卡吧</view>
 
   <view wx:else>
+    <!-- 最近 14 天趋势（数据来自 getStats 云函数，未部署新版时这里自动不显示） -->
+    <view wx:if="{{trend.length}}" class="card trend-card">
+      <view class="row between trend-head">
+        <text class="trend-title">最近 {{trend.length}} 天</text>
+        <text class="muted">共 {{trendTotal}} 次 · 日均 {{trendAvg}} 次</text>
+      </view>
+      <view class="trend-body">
+        <view wx:for="{{trend}}" wx:key="date" class="trend-col">
+          <view class="trend-bar-wrap">
+            <view
+              class="trend-bar {{item.count > 0 ? 'has' : 'zero'}} {{item.isToday ? 'is-today' : ''}}"
+              style="height:{{item.height}}%"
+              bindtap="showDay" data-date="{{item.date}}" data-count="{{item.count}}"></view>
+          </view>
+          <text class="trend-label {{item.isToday ? 'today-label' : ''}}">{{item.label}}</text>
+        </view>
+      </view>
+      <view class="trend-foot muted">点柱子看当天次数</view>
+    </view>
+
     <view wx:for="{{list}}" wx:key="_id" class="card stat-card {{index===dragIndex?'drag-on':''}}" style="transform:translateY({{sortOffset[index]}}px); z-index:{{index===dragIndex?100:1}}">
       <view class="stat-head row between">
         <view class="drag-handle" bindtouchstart="sortStart" catchtouchmove="sortMove" bindtouchend="sortEnd" data-index="{{index}}">≡</view>

@@ -17,6 +17,9 @@ function callGetStats(timeoutMs = 8000) {
 Page({
   data: {
     list: [],
+    trend: [],       // 最近 14 天每日打卡数（趋势图）
+    trendTotal: 0,
+    trendAvg: '0.0',
     loading: true,
     dragIndex: -1,
     dragging: false,
@@ -45,6 +48,18 @@ Page({
   sortMove(e) { this.sort && this.sort.move(e); },
   sortEnd(e) { this.sort && this.sort.end(e); },
 
+  // 点趋势柱：用 toast 报出当天具体次数（柱高只表达相对量，精确值靠这里补）
+  showDay(e) {
+    const { date, count } = e.currentTarget.dataset;
+    const d = new Date(String(date).replace(/-/g, '/'));
+    const label = `${d.getMonth() + 1}月${d.getDate()}日`;
+    wx.showToast({
+      title: Number(count) > 0 ? `${label} 打卡 ${count} 次` : `${label} 未打卡`,
+      icon: 'none',
+      duration: 1400,
+    });
+  },
+
   async onTagReorder(ids) {
     try {
       await persistTagOrder(ids);
@@ -64,8 +79,13 @@ Page({
         listTags(),
       ]);
 
+      // 兼容两种云函数返回：新版 { list, daily }，旧版纯数组（云函数没重新部署时也不会崩）
+      const raw = statRes.result || {};
+      const statList = Array.isArray(raw) ? raw : (raw.list || []);
+      const daily = Array.isArray(raw) ? [] : (raw.daily || []);
+
       const statMap = {};
-      (statRes.result || []).forEach((s) => { statMap[s._id] = s; });
+      statList.forEach((s) => { statMap[s._id] = s; });
 
       const list = tagRes.data.map((t) => {
         const s = statMap[t._id] || { today: 0, week: 0, month: 0, year: 0, lastTime: null, lastDate: null, lastDateExclToday: null };
@@ -155,7 +175,27 @@ Page({
       // 有记录优先，按上次使用时间倒序
       list.sort((a, b) => (b.lastTime || 0) - (a.lastTime || 0));
 
-      this.setData({ list, loading: false });
+      // 趋势图数据：按最大值归一化柱高；0 次保留 4% 的底，避免"没打卡的日子"在图上凭空消失
+      const maxCount = daily.reduce((m, d) => Math.max(m, d.count || 0), 0);
+      const trend = daily.map((d, i) => {
+        const dt = new Date(String(d.date).replace(/-/g, '/'));
+        return {
+          date: d.date,
+          count: d.count || 0,
+          height: d.count > 0
+            ? Math.max(10, Math.round((d.count / (maxCount || 1)) * 100))
+            : 4,
+          // 日期标签隔 3 天显示一次、末位(今天)必显示，否则 14 个标签会挤成一团
+          label: (i % 3 === 0 || i === daily.length - 1)
+            ? `${dt.getMonth() + 1}/${dt.getDate()}`
+            : '',
+          isToday: i === daily.length - 1,
+        };
+      });
+      const trendTotal = daily.reduce((a, d) => a + (d.count || 0), 0);
+      const trendAvg = daily.length ? (trendTotal / daily.length).toFixed(1) : '0.0';
+
+      this.setData({ list, trend, trendTotal, trendAvg, loading: false });
     } catch (err) {
       console.error('统计加载失败:', err);
       const m = ((err && (err.errMsg || err.message)) || '') + '';
