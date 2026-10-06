@@ -47,10 +47,31 @@ page {
   --brand: #07c160;
   --brand-ink: #069c50;   /* 品牌色深一档：做描边/按压态，保证控件有「实体感」 */
   --brand-wash: #e8f7ee;  /* 品牌色浅底 */
+  --brand-line: #9fe0c0;  /* 品牌色描边（虚线框等「弱强调」容器用） */
+  --brand-wash-press: #d4efe0; /* 浅绿底的按压态：比 brand-wash 再深一档 */
   --danger: #ee0a24;
   --danger-wash: #fdeeee;  /* 危险色浅底：删除类按钮的常态底 */
   --danger-press: #fbdcdc; /* 危险色按压态 */
+  --danger-line: #ffd5d5;  /* 危险色描边：圆形撤销钮的圈 */
   --link: #10aeff;
+
+  --warn: #b26a00;         /* 警示文字（补打卡等「非今日」标注） */
+  --warn-wash: #fff4e0;    /* 警示浅底 */
+
+  /* —— 非文字语义色：这些原先散落在三页里各写一遍，
+        同一个「拖拽手柄」在三页有三个色值，同一个「拖拽投影」有两个透明度，
+        是三页视觉对不齐的隐形来源。收口到令牌后改一处即全站生效。 —— */
+  --on-brand: #ffffff;     /* 实心品牌色上的前景色 */
+  --handle: #c4c8ce;       /* 拖拽手柄 ≡（三页必须同色） */
+  --disabled: #c8ccd1;     /* 不可用/未来日期文字（比 t4 更弱，故单列一档） */
+  --disabled-ink: #b9bfc9; /* 「已选中但计数为 0」的柱体，比 disabled 略深以示已响应 */
+  --line-2: #e2e5ea;       /* 次级分隔线：数字区分隔线、零值柱（比 --line 深一档）*/
+  --line-strong: #d3d7de;  /* 选中容器的描边 */
+  --skeleton: #eef1f5;     /* 骨架屏占位块 */
+  --sel-sheen: rgba(255, 255, 255, 0.55); /* 选中柱顶部内嵌高光 */
+
+  --mask: rgba(0, 0, 0, 0.45);           /* 弹层遮罩（两页共用同一浓度） */
+  --shadow-drag: 0 8rpx 24rpx rgba(0, 0, 0, 0.12); /* 拖拽抬升（三页统一） */
 
   /* —— 圆角：外层大、内层小，形成嵌套关系 —— */
   --r-card: 24rpx;
@@ -166,7 +187,7 @@ page {
   padding: 14rpx 40rpx;
   font-size: 30rpx;           /* 按钮层 */
   font-weight: 500;
-  color: #fff;
+  color: var(--on-brand);
   background: var(--brand);
   border-radius: var(--r-pill);
   line-height: 1.25;
@@ -201,7 +222,7 @@ page {
 .skeleton-line {
   height: 28rpx;
   border-radius: 8rpx;
-  background: #eef1f5;
+  background: var(--skeleton);
   margin-bottom: var(--s3);
   animation: skeleton-pulse 1.4s ease-in-out infinite;
 }

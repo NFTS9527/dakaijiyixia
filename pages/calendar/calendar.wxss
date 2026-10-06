@@ -58,7 +58,7 @@
 }
 
 .today-btn:active {
-  background: #d4efe0;
+  background: var(--brand-wash-press);
 }
 
 /* ============================================================
@@ -127,7 +127,7 @@
    实现上只靠**底色**分层，不靠边框堆叠，避免显得脏。 */
 .is-today .day-num {
   background: var(--brand);      /* 微信绿实心圆 */
-  color: #fff;
+  color: var(--on-brand);
   font-weight: 700;
 }
 
@@ -141,13 +141,13 @@
    周围相邻的浅绿选中圆隔开（否则两个圆粘在一起看不出边界）。 */
 .is-today.is-selected .day-num {
   background: var(--brand-ink);
-  color: #fff;
-  box-shadow: 0 0 0 4rpx #fff;
+  color: var(--on-brand);
+  box-shadow: 0 0 0 4rpx var(--on-brand);
 }
 
 /* 未来日期：置灰表示不可选 */
 .is-future .day-num {
-  color: #c8ccd1;
+  color: var(--disabled);
   font-weight: 400;
 }
 
@@ -189,7 +189,7 @@
   right: 0;
   top: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.45);
+  background: var(--mask);
   z-index: 100;
   display: flex;
   align-items: flex-end;
@@ -257,25 +257,25 @@
 }
 
 .year-item:active {
-  background: #e9eaf0;
+  background: var(--surface-3);
 }
 
 .year-more {
   color: var(--brand-ink);
   font-weight: 500;
-  background: #eafaf1;
-  border: 2rpx dashed #9fe0c0;
+  background: var(--brand-wash);
+  border: 2rpx dashed var(--brand-line);
 }
 
 .year-more:active {
-  background: #d8f5e6;
+  background: var(--brand-wash-press);
 }
 
 .year-active {
   color: var(--t1);
-  background: #e6e9ee;
+  background: var(--surface-3);
   font-weight: 700;
-  border: 2rpx solid #d3d7de;
+  border: 2rpx solid var(--line-strong);
 }
 
 .month-grid {
@@ -302,14 +302,14 @@
 }
 
 .month-item:active {
-  background: #e9ebef;
+  background: var(--surface-3);
 }
 
 .month-active {
   color: var(--t1);
   font-weight: 700;
-  background: #e6e9ee;
-  border-color: #d3d7de;
+  background: var(--surface-3);
+  border-color: var(--line-strong);
 }
 
 .year-item.today-mark,
@@ -370,7 +370,7 @@
 }
 
 .chip-row.drag-on {
-  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.12);
+  box-shadow: var(--shadow-drag);
   background: var(--surface);
   border-radius: var(--r-inner);
 }
@@ -388,7 +388,7 @@
   height: 44rpx;
   margin-top: 14rpx;
   font-size: 32rpx;
-  color: #c4c8ce;
+  color: var(--handle);
   line-height: 1.2;
 }
 
@@ -451,9 +451,9 @@
   justify-content: center;
   font-size: 30rpx;
   color: var(--danger);
-  border: 2rpx solid #ffd5d5;
+  border: 2rpx solid var(--danger-line);
   border-radius: 50%;
-  background: #fff5f5;
+  background: var(--danger-wash);
   line-height: 1;
   box-sizing: border-box;
 }
@@ -468,7 +468,7 @@
 }
 
 .minus-btn:active {
-  background: #ffe3e3;
+  background: var(--danger-press);
 }
 
 /* 附属小字：左对齐于胶囊起点（而非「居中于胶囊」）。
@@ -482,8 +482,8 @@
 }
 
 .chip-backfill {
-  color: #b26a00;
-  background: #fff4e0;
+  color: var(--warn);
+  background: var(--warn-wash);
   border-radius: 999rpx;
   padding: 2rpx 12rpx;
 }

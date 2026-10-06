@@ -5,7 +5,7 @@
 .add-btn {
   flex: none;
   background: var(--brand);
-  color: #fff;
+  color: var(--on-brand);
   font-size: 30rpx;
   font-weight: 500;
   padding: 12rpx var(--s4);
@@ -45,7 +45,7 @@
 }
 
 .tag-item.drag-on {
-  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.12);
+  box-shadow: var(--shadow-drag);
   border-radius: var(--r-inner);
 }
 
@@ -59,7 +59,7 @@
   width: 44rpx;
   height: 44rpx;
   font-size: 32rpx;
-  color: #c4c8ce;
+  color: var(--handle);
   margin-right: var(--s1);
   /* 与另两页对齐为 1.2：≡ 属于符号，用 1 会偏上、三页视觉不齐 */
   line-height: 1.2;
@@ -171,7 +171,7 @@
   top: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.45);
+  background: var(--mask);
   display: flex;
   align-items: flex-end;
   z-index: 100;
@@ -328,7 +328,7 @@
 
 .confirm {
   background: var(--brand);
-  color: #fff;
+  color: var(--on-brand);
 }
 
 .confirm:active {

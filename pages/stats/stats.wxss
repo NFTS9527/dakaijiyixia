@@ -8,7 +8,7 @@
 }
 
 .stat-card.drag-on {
-  box-shadow: 0 12rpx 32rpx rgba(0, 0, 0, 0.14);
+  box-shadow: var(--shadow-drag);
 }
 
 /* 卡片头部：手柄 / 名称 / 徽章 三者在同一个 flex 行里，
@@ -29,7 +29,7 @@
   width: 44rpx;
   height: 44rpx;
   font-size: 32rpx;
-  color: #c4c8ce;
+  color: var(--handle);
   line-height: 1.2;
 }
 
@@ -113,7 +113,7 @@
   top: var(--s2);
   bottom: var(--s2);
   width: 2rpx;
-  background: #e2e5ea;
+  background: var(--line-2);
 }
 
 .stat-cell:last-child::after {
@@ -254,7 +254,7 @@
 }
 
 .trend-bar.zero {
-  background: #e2e5ea;
+  background: var(--line-2);
 }
 
 .trend-bar.is-today.has {
@@ -269,12 +269,12 @@
    用 box-shadow 的 inset 而不是改 background ——
    改 background 会改变元素的重绘区域，滑动时更容易看到闪烁。 */
 .trend-bar.is-sel {
-  box-shadow: inset 0 2rpx 0 rgba(255, 255, 255, 0.55);
+  box-shadow: inset 0 2rpx 0 var(--sel-sheen);
   background: var(--brand-ink);
 }
 
 .trend-bar.is-sel.zero {
-  background: #b9bfc9;
+  background: var(--disabled-ink);
 }
 
 /* 未选中的其他柱子淡出，让被选中的那根在 14 根里一眼可辨 */
