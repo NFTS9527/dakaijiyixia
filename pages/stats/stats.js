@@ -21,6 +21,10 @@ Page({
     trend: [],       // 最近 14 天每日打卡数（趋势图）
     trendTotal: 0,
     trendAvg: '0.0',
+    // 选中的某一天（点击柱子的常驻详情），null = 未选中。
+    // 原先用 wx.showToast 反馈，1400ms 一闪而过还会遮住图表，
+    // 想对比两天的高低根本来不及。改成常驻在图表下方的信息条。
+    selTrend: null,
     loading: true,
     errMsg: '',          // 加载失败原因；非空时显示失败态而非空状态
     dragIndex: -1,
@@ -51,14 +55,23 @@ Page({
   sortEnd(e) { this.sort && this.sort.end(e); },
 
   // 点趋势柱：用 toast 报出当天具体次数（柱高只表达相对量，精确值靠这里补）
+  // 点柱子：切到「常驻详情」而不是弹 toast。
+  // 再点同一根 = 取消选中（比"只能点别的柱子才能切换"省一次点击）。
   showDay(e) {
-    const { date, count } = e.currentTarget.dataset;
+    const date = e.currentTarget.dataset.date;
+    const count = Number(e.currentTarget.dataset.count) || 0;
+    if (this.data.selTrend && this.data.selTrend.date === date) {
+      this.setData({ selTrend: null });
+      return;
+    }
     const d = new Date(String(date).replace(/-/g, '/'));
-    const label = `${d.getMonth() + 1}月${d.getDate()}日`;
-    wx.showToast({
-      title: Number(count) > 0 ? `${label} 打卡 ${count} 次` : `${label} 未打卡`,
-      icon: 'none',
-      duration: 1400,
+    this.setData({
+      selTrend: {
+        date,
+        count,
+        label: `${d.getMonth() + 1}月${d.getDate()}日`,
+        week: ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][d.getDay()],
+      },
     });
   },
 
@@ -199,7 +212,8 @@ Page({
           count: d.count || 0,
           height: d.count > 0
             ? Math.max(10, Math.round((d.count / (maxCount || 1)) * 100))
-            : 4,
+            : 7,   // 零值柱原来是 4%（≈7rpx），实际几乎看不见；
+                  // 「当天没打卡」本身是信息，得能看出来，只是要比有数据的柱子弱
           // 日期标签隔 3 天显示一次、末位(今天)必显示，否则 14 个标签会挤成一团
           label: (i % 3 === 0 || i === daily.length - 1)
             ? `${dt.getMonth() + 1}/${dt.getDate()}`
@@ -210,7 +224,9 @@ Page({
       const trendTotal = daily.reduce((a, d) => a + (d.count || 0), 0);
       const trendAvg = daily.length ? (trendTotal / daily.length).toFixed(1) : '0.0';
 
-      this.setData({ list, trend, trendTotal, trendAvg, loading: false, errMsg: '' });
+      // 刷新后清空选中态：旧选中的日期可能已不在新的 14 天窗口里，
+      // 留着会出现「信息条显示某天，但图上没有那根柱子」的错位
+      this.setData({ list, trend, trendTotal, trendAvg, loading: false, errMsg: '', selTrend: null });
     } catch (err) {
       console.error('统计加载失败:', err);
       const m = ((err && (err.errMsg || err.message)) || '') + '';

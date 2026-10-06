@@ -40,17 +40,28 @@
         <text class="muted">共 {{trendTotal}} 次 · 日均 {{trendAvg}} 次</text>
       </view>
       <view class="trend-body">
-        <view wx:for="{{trend}}" wx:key="date" class="trend-col">
+        <view
+          wx:for="{{trend}}" wx:key="date"
+          class="trend-col {{selTrend && selTrend.date !== item.date ? 'is-dim' : ''}}">
           <view class="trend-bar-wrap">
             <view
-              class="trend-bar {{item.count > 0 ? 'has' : 'zero'}} {{item.isToday ? 'is-today' : ''}}"
+              class="trend-bar {{item.count > 0 ? 'has' : 'zero'}} {{item.isToday ? 'is-today' : ''}} {{selTrend && selTrend.date === item.date ? 'is-sel' : ''}}"
               style="height:{{item.height}}%"
               bindtap="showDay" data-date="{{item.date}}" data-count="{{item.count}}"></view>
           </view>
           <text class="trend-label {{item.isToday ? 'today-label' : ''}}">{{item.label}}</text>
         </view>
       </view>
-      <view class="trend-foot muted">点柱子看当天次数</view>
+      <!-- 常驻信息条：高度固定 44rpx，切换选中/未选中时不会顶动下方内容 -->
+      <view class="trend-foot">
+        <block wx:if="{{selTrend}}">
+          <text class="foot-date">{{selTrend.label}} {{selTrend.week}}</text>
+          <text class="foot-val {{selTrend.count > 0 ? 'has' : 'zero'}}">
+            {{selTrend.count > 0 ? '打卡 ' + selTrend.count + ' 次' : '未打卡'}}
+          </text>
+        </block>
+        <text wx:else class="foot-tip">点柱子看当天次数，再点一次取消</text>
+      </view>
     </view>
 
     <!-- transform 仅在拖拽中的那一项输出，避免所有卡片常驻合成层导致文字发虚 -->
