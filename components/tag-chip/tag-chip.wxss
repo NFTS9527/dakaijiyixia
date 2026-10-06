@@ -9,11 +9,17 @@
 .chip {
   position: relative;
   display: flex;
+  /* ⚠️ flex:1 不可省：:host 是 flex 容器，页面给的 .line-chip{flex:1} 只让
+     **host** 撑满格子，胶囊自身若不撑满就仍按内容宽度显示 ——
+     结果就是每行胶囊宽窄不一、空间不够时中文被挤到换行（竖排单字）。
+     加了它，同一列的胶囊才真正等宽（两列 grid 的对齐前提）。 */
+  flex: 1;
   /* host 撑满时胶囊跟随等宽，内容居中才不会挤在左侧 */
   justify-content: center;
   align-items: center;
-  /* 上下 16 + 字号行高 40 = 72rpx 总高；取偶数避免半像素 */
-  padding: 16rpx 28rpx;
+  /* 上下 16 + 字号行高 40 = 72rpx 总高；取偶数避免半像素。
+     左右由 28 收到 24，给「两字 + ×1」这类组合留出余量。 */
+  padding: 16rpx 24rpx;
   border-radius: 999rpx;
   /* 实色描边：给胶囊一个明确的边界。
      之前只有 10% 透明的底、没有任何边，胶囊在白卡片上「飘」着没有落点。 */
@@ -84,10 +90,21 @@
      在 flex 居中时表现为「文字不在胶囊正中」，同时上下被裁切出毛边感。 */
   line-height: 1.25;
   font-weight: 500;
+  /* ⚠️ 必须 nowrap：两列等宽下宽度紧张，中文一旦被压到放不下就会自动换行，
+     「哑铃」被挤成竖排单字。标签名最长可输入 10 个字，必然要能兜住 ——
+     min-width:0 让 flex 子项可以收缩，超出部分用省略号表示。 */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  flex: 0 1 auto;
 }
 
 .chip-count {
   margin-left: 12rpx;
   font-weight: 700;
   line-height: 1.25;
+  /* 计数是信息，不参与压缩：宁可截断文字也要让「×3」完整可读 */
+  white-space: nowrap;
+  flex: none;
 }

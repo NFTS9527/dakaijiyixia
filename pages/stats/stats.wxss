@@ -70,6 +70,11 @@
   font-weight: 700;
   color: var(--t1);
   line-height: 1.25;
+  /* 右侧还有「连续N天」徽章，长标签名必须省略而不是换行（中文会竖排） */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
 }
 
 .streak-badge {

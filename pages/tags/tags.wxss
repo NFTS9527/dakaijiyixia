@@ -100,6 +100,12 @@
   font-weight: 500;
   color: var(--t1);
   line-height: 1.25;
+  /* 标签名最长可输入 10 个字，右侧还挤着「编辑/删除」——
+     不加 nowrap 会被压到换行（中文会竖排成单字），这里改为超长省略 */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
 }
 
 .tag-ops {
