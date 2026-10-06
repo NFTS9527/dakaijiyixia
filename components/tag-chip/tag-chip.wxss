@@ -18,8 +18,9 @@
   justify-content: center;
   align-items: center;
   /* 上下 16 + 字号行高 40 = 72rpx 总高；取偶数避免半像素。
-     左右由 28 收到 24，给「两字 + ×1」这类组合留出余量。 */
-  padding: 16rpx 24rpx;
+     左右 28 → 20rpx：两列等宽下格宽仅 319rpx，胶囊内要同时装下
+     圆形底 + 标签名 + 计数 + 撤销槽，padding 每省 4rpx 都是给文字的余量。 */
+  padding: 16rpx 20rpx;
   border-radius: 999rpx;
   /* 实色描边：给胶囊一个明确的边界。
      之前只有 10% 透明的底、没有任何边，胶囊在白卡片上「飘」着没有落点。 */
@@ -75,7 +76,13 @@
   align-items: center;
   justify-content: center;
   margin-right: 12rpx;
-  flex: none;
+  /* 可压缩：空间极度不足时（很长的标签名 + 计数）圆形底先被压小，
+     **标签名永远保持完整**。顺序很重要 —— emoji 缩一点无伤大雅，
+     文字出现省略号才是真正的信息丢失。
+     min-width 32rpx 是下限，再窄圆形底就失去「衬底」的意义了。 */
+  flex: 0 1 auto;
+  min-width: 32rpx;
+  overflow: hidden;
 }
 
 .chip-icon {
@@ -101,10 +108,10 @@
 }
 
 .chip-count {
-  margin-left: 12rpx;
+  margin-left: 8rpx;
   font-weight: 700;
   line-height: 1.25;
-  /* 计数是信息，不参与压缩：宁可截断文字也要让「×3」完整可读 */
+  /* 计数是信息，不参与压缩：宁可让圆形底缩小也要让「×3」完整可读 */
   white-space: nowrap;
   flex: none;
 }

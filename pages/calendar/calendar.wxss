@@ -397,10 +397,12 @@
   min-width: 0;
 }
 
-/* 槽位宽度恒定：撤销钮出现/消失不会改变行宽，杜绝打卡瞬间列表重排抖动 */
+/* 槽位宽度恒定：撤销钮出现/消失不会改变行宽，杜绝打卡瞬间列表重排抖动。
+   48 → 40rpx：它虽然画在胶囊外，但宽度直接从格宽里扣，
+   两列等宽下每省 8rpx 都还给标签名。视觉上 − 按钮仍是 40rpx，槽只收边距。 */
 .minus-slot {
   flex: none;
-  width: 48rpx;
+  width: 40rpx;
   display: flex;
   align-items: center;
   justify-content: center;
