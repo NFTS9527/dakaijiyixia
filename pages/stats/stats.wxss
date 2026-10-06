@@ -28,7 +28,7 @@
   justify-content: center;
   width: 44rpx;
   height: 44rpx;
-  font-size: 36rpx;
+  font-size: 32rpx;
   color: #c4c8ce;
   line-height: 1.2;
 }

@@ -17,8 +17,8 @@ SIZE = 81          # 微信 tabBar 图标建议 81x81
 SS = 4             # 超采样倍数（抗锯齿）
 S = SIZE * SS
 
-COLOR_NORMAL = (154, 160, 166)   # #9aa0a6 未选中
-COLOR_ACTIVE = (7, 193, 96)      # #07c160 选中（与项目主色一致）
+COLOR_NORMAL = (139, 145, 153)   # #8b9199 未选中 —— 必须与 app.json 的 tabBar.color
+COLOR_ACTIVE = (7, 193, 96)      # #07c160 选中 —— 与 tabBar.selectedColor 一致
 
 
 # ---------- PNG 编码（标准库实现） ----------
@@ -82,21 +82,27 @@ def _u(v):
 
 # ---------- 三个图标的形状定义 ----------
 def shape_calendar(px, py):
-    """打卡：日历外框 + 两个挂耳 + 中间对勾"""
-    x0, y0, x1, y1 = _u(13), _u(19), _u(68), _u(70)
-    d = sd_round_rect(px, py, x0, y0, x1, y1, _u(8))
+    """打卡：日历外框 + 两个挂耳 + 中间对勾
+
+    2026-10-06 重绘：原图形只占画布 55×59（68%×73%）。微信把 81px 图缩到
+    约 27px 显示，图形实际仅 18px，看着偏小。整体放大约 1.1 倍 → 现占
+    59×63（73%×78%）。**线宽仍保持 6 不放大** —— 相对图形变细反而更精致，
+    这是线框图标变大的正确方式（放大图形，而不是加粗线条）。
+    """
+    x0, y0, x1, y1 = _u(11), _u(17), _u(70), _u(72)
+    d = sd_round_rect(px, py, x0, y0, x1, y1, _u(9))
     a = stroke(abs(d), _u(6))          # 只描边：|d| 取到边框的距离
 
     # 顶部两个挂耳
-    for cx in (24, 57):
-        a = max(a, stroke(sd_segment(px, py, _u(cx), _u(11), _u(cx), _u(23)), _u(6)))
+    for cx in (28, 53):
+        a = max(a, stroke(sd_segment(px, py, _u(cx), _u(9), _u(cx), _u(22)), _u(6)))
 
     # 框内横线
-    a = max(a, stroke(sd_segment(px, py, _u(17), _u(33), _u(64), _u(33)), _u(5)))
+    a = max(a, stroke(sd_segment(px, py, _u(15), _u(33), _u(66), _u(33)), _u(5)))
 
     # 对勾：两段线段
-    k1 = sd_segment(px, py, _u(29), _u(49), _u(38), _u(58))
-    k2 = sd_segment(px, py, _u(38), _u(58), _u(55), _u(41))
+    k1 = sd_segment(px, py, _u(28), _u(49), _u(38), _u(58))
+    k2 = sd_segment(px, py, _u(38), _u(58), _u(56), _u(41))
     a = max(a, stroke(min(k1, k2), _u(6.5)))
     return a
 
@@ -128,12 +134,27 @@ def sd_polygon(px, py, pts):
 
 
 def shape_tags(px, py):
-    """标签：吊牌轮廓（矩形 + 右侧尖角，单一多边形）挖掉一个小圆孔"""
-    pts = [(_u(17), _u(25)), (_u(51), _u(25)), (_u(68), _u(41)), (_u(51), _u(57)), (_u(17), _u(57))]
-    d = sd_polygon(px, py, pts) - _u(5)   # 减 r 得到圆角效果
-    a = stroke(abs(d), _u(6))
-    # 吊牌绳孔：描边风格内部是透明的，抠洞看不出来，所以画成一个小圆圈
-    a = max(a, stroke(abs(sd_circle(px, py, _u(31), _u(41), _u(4.5))), _u(3)))
+    """标签：书签（竖向，占满高度）
+
+    2026-10-06 重绘。原来是横向吊牌，只占画布 51×32（63%×**40%**）——
+    三个图标里最矮的，缩到 27px 后仅 11px 高，一眼就小。
+    改成书签：竖向 47×60（58%×74%），三个图标的视觉重量终于齐平，
+    而且「书签」的语义比「吊牌」更贴「标签」。
+    """
+    a = 0.0
+    # 竖边 + 底部 V 形 + 顶边，用开放路径逐段描边
+    segs = [
+        (18, 10, 18, 48),          # 左边
+        (18, 48, 41, 70),          # V 左斜
+        (41, 70, 64, 48),          # V 右斜
+        (64, 48, 64, 10),          # 右边
+        (64, 10, 18, 10),          # 顶边
+    ]
+    for ax, ay, bx, by in segs:
+        a = max(a, stroke(sd_segment(px, py, _u(ax), _u(ay), _u(bx), _u(by)), _u(6)))
+    # 内部两条横线：表示标签上「写着的字」，增强识别度
+    a = max(a, stroke(sd_segment(px, py, _u(29), _u(28), _u(53), _u(28)), _u(5)))
+    a = max(a, stroke(sd_segment(px, py, _u(29), _u(39), _u(53), _u(39)), _u(5)))
     return a
 
 
@@ -157,12 +178,16 @@ def sd_segment_side(px, py, ax, ay, bx, by):
 
 
 def shape_stats(px, py):
-    """统计：三根实心柱 + 底部基线"""
+    """统计：三根实心柱 + 底部基线
+
+    2026-10-06 重绘：原占画布 54×48（67%×59%），同样偏小。
+    放大约 1.15 倍 → 现占 62×55（77%×68%）。
+    """
     a = 0.0
-    for x0, y0, x1 in ((15, 45, 27), (33, 31, 45), (51, 18, 63)):
-        d = sd_round_rect(px, py, _u(x0), _u(y0), _u(x1), _u(66), _u(3))
+    for x0, y0, x1 in ((11, 45, 25), (32, 29, 46), (53, 13, 67)):
+        d = sd_round_rect(px, py, _u(x0), _u(y0), _u(x1), _u(69), _u(3))
         a = max(a, fill(d))
-    a = max(a, stroke(sd_segment(px, py, _u(12), _u(66), _u(66), _u(66)), _u(5)))
+    a = max(a, stroke(sd_segment(px, py, _u(7), _u(69), _u(71), _u(69)), _u(5)))
     return a
 
 

@@ -6,7 +6,7 @@
   flex: none;
   background: var(--brand);
   color: #fff;
-  font-size: 28rpx;
+  font-size: 30rpx;
   font-weight: 500;
   padding: 12rpx var(--s4);
   border-radius: 999rpx;
@@ -97,7 +97,8 @@
 
 .tag-name {
   font-size: 32rpx;
-  font-weight: 500;
+  /* 与统计页 .stat-name 同层级：32rpx 一律配 700（中文伪粗体风险已规避） */
+  font-weight: 700;
   color: var(--t1);
   line-height: 1.25;
   /* 标签名最长可输入 10 个字，右侧还挤着「编辑/删除」——
@@ -185,7 +186,8 @@
 
 .sheet-title {
   font-size: 32rpx;
-  font-weight: 500;
+  /* 弹窗标题等同页面主标题，对齐 .cal-title / .stat-name 的 700 */
+  font-weight: 700;
   text-align: center;
   margin-bottom: var(--s4);
   line-height: 1.25;
@@ -282,7 +284,8 @@
   text-align: center;
   padding: var(--s3) 0;
   border-radius: var(--r-ctl);
-  font-size: 32rpx;
+  /* 按钮类字号统一 30rpx（原 32，与 .add-btn 不齐） */
+  font-size: 30rpx;
   font-weight: 500;
   line-height: 1.4;
 }
