@@ -112,21 +112,52 @@
   flex: none;
   display: flex;
   align-items: center;
+  /* 按钮间距由容器 gap 统一管，标签名与操作区之间留一档呼吸 */
+  gap: var(--s1);
+  margin-left: var(--s3);
 }
 
+/* 行内文字操作按钮。
+   统一规则：凡「文字型操作」一律胶囊形（999rpx）+ 浅底 + 深字，
+   层级只靠底色深浅区分，不再出现裸文字按钮。
+   （与「+ 新建」的实心主按钮、统计页「连续N天」的浅绿徽章构成三级体系：
+     实心主题色 = 主操作 / 浅灰或浅红底 = 次操作 / 浅主题底 = 信息徽章） */
 .op {
-  font-size: 28rpx;
-  font-weight: 400;
-  margin-left: var(--s4);
-  line-height: 1.25;
+  flex: none;
+  position: relative;
+  font-size: 24rpx;
+  font-weight: 500;
+  line-height: 1.4;
+  padding: 8rpx 18rpx;
+  border-radius: 999rpx;
+}
+
+/* 触控热区扩到 ~44pt：视觉尺寸保持克制，但手指好点中 */
+.op::after {
+  content: '';
+  position: absolute;
+  left: -12rpx;
+  right: -12rpx;
+  top: -18rpx;
+  bottom: -18rpx;
 }
 
 .op.edit {
-  color: var(--link);
+  background: var(--surface-2);
+  color: var(--t2);
+}
+
+.op.edit:active {
+  background: var(--surface-3);
 }
 
 .op.del {
+  background: var(--danger-wash);
   color: var(--danger);
+}
+
+.op.del:active {
+  background: var(--danger-press);
 }
 
 /* ============================================================
@@ -257,9 +288,14 @@
 }
 
 .cancel {
+  /* 与 .op.edit 同一套语言：浅底 + 深字，**不加描边**。
+     之前这里多一道 2rpx 描边，同一页里就成了两套按钮体系。 */
   background: var(--surface-2);
   color: var(--t1);
-  border: 2rpx solid var(--line);
+}
+
+.cancel:active {
+  background: var(--surface-3);
 }
 
 .confirm {
