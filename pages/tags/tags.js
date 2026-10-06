@@ -1,25 +1,18 @@
 const { getTags, getCheckins, fetchAll, serverDate, persistTagOrder } = require('../../utils/cloud');
 const sorter = require('../../utils/sortable');
+const { iconSrc, ICON_ORDER, ICON_LABELS, EMOJI_TO_ICON } = require('../../utils/icons');
 
 const COLORS = ['#07c160', '#10aeff', '#ff976a', '#ee0a24', '#7232dd', '#ffc300', '#1aad19', '#0052d9'];
-const ICONS = [
-  // 运动健身
-  '🏃', '💪', '🧘', '🚴', '🏊', '⚽', '🏀', '🏸', '🎾', '🥊', '🤸', '🏋️',
-  // 饮食
-  '🍚', '🥤', '🍎', '🍳', '🥬', '☕', '🍵', '🚭', '🍰', '🥗', '🍺', '🍜',
-  // 洗漱卫生
-  '🛁', '🪥', '🧴', '💇', '💇‍♂️', '💅', '🧼', '🧺', '🧹', '🚿',
-  // 睡眠休息
-  '🛏️', '😴', '🛋️', '🌙',
-  // 学习工作
-  '📚', '✍️', '📝', '💡', '💻', '💼', '🎯', '📖',
-  // 健康
-  '💊', '🩺', '⚖️', '🩸', '🦷', '🌿', '🩹',
-  // 娱乐
-  '🎵', '🎮', '🎬', '📷', '🎨', '🎸', '📺', '🎧',
-  // 生活日常
-  '🪴', '🐱', '🐕', '🛒', '✈️', '📔', '🔥', '💰', '🚗', '🌞', '🪣', '✂️',
-];
+
+// 图标选择器数据：图标名 + 资源路径 + 中文名。
+// 用线性图标替换原来的 73 个 emoji —— emoji 由操作系统渲染，各机型画风不一、
+// 无法跟随配色，是与界面其他部分最不协调的一块。线性图标随包走，任何机型完全一致。
+const ICONS = ICON_ORDER.map((name) => ({
+  name,
+  src: iconSrc(name),
+  label: ICON_LABELS[name] || name,
+}));
+const DEFAULT_ICON = ICON_ORDER[0];
 
 Page({
   data: {
@@ -34,7 +27,7 @@ Page({
       editId: '',
       name: '',
       color: COLORS[0],
-      icon: ICONS[0],
+      icon: DEFAULT_ICON,
     },
   },
 
@@ -68,13 +61,16 @@ Page({
 
   async loadTags() {
     const res = await getTags().orderBy('order', 'asc').get();
-    this.setData({ tags: res.data });
+    // 预计算图标路径：老标签存的是 emoji，映射成线性图标；
+    // 映射不到的（用户以前选过的冷门 emoji）保持空串，模板回退显示 emoji 本身。
+    const tags = (res.data || []).map((t) => ({ ...t, iconPath: iconSrc(t.icon) }));
+    this.setData({ tags });
   },
 
   openAdd() {
     this.setData({
       showModal: true,
-      form: { editId: '', name: '', color: COLORS[0], icon: ICONS[0] },
+      form: { editId: '', name: '', color: COLORS[0], icon: DEFAULT_ICON },
     });
   },
 
@@ -82,9 +78,13 @@ Page({
     const id = e.currentTarget.dataset.id;
     const tag = this.data.tags.find((t) => t._id === id);
     if (!tag) return;
+    // 老数据存 emoji：反查成图标名，选择器才能正确高亮当前项；
+    // 用户保存后写入的就是图标名，等于顺手完成了数据迁移（无需批量刷库）。
+    const iconName = EMOJI_TO_ICON[tag.icon]
+      || (ICON_ORDER.indexOf(tag.icon) >= 0 ? tag.icon : DEFAULT_ICON);
     this.setData({
       showModal: true,
-      form: { editId: id, name: tag.name, color: tag.color, icon: tag.icon },
+      form: { editId: id, name: tag.name, color: tag.color, icon: iconName },
     });
   },
 

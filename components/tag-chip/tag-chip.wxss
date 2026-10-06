@@ -77,6 +77,15 @@
   line-height: 1.2;
 }
 
+/* 线性图标：圆形底是 48rpx，图形留 4rpx 内边距取 40rpx。
+   线性描边的视觉重量天生比实心图形轻，比原 emoji 的 32rpx 放大一档才等重；
+   同时 40rpx 下描边正好 3rpx（1.5pt），是移动端线性图标的舒适线宽。 */
+.chip-icon-img {
+  display: block;
+  width: 40rpx;
+  height: 40rpx;
+}
+
 .chip-name {
   /* 中文行高必须 > 1：中文字形高度约 1.2em，line-height:1 会让字形溢出 line box，
      在 flex 居中时表现为「文字不在胶囊正中」，同时上下被裁切出毛边感。 */

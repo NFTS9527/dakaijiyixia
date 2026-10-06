@@ -12,7 +12,8 @@
       <view class="drag-handle" bindtouchstart="sortStart" catchtouchmove="sortMove" bindtouchend="sortEnd" data-index="{{index}}">≡</view>
       <view class="tag-info">
         <view class="dot" style="background:{{item.color}}"></view>
-        <text class="tag-icon">{{item.icon}}</text>
+        <image wx:if="{{item.iconPath}}" class="tag-icon-img" src="{{item.iconPath}}" mode="aspectFit" lazy-load="{{false}}" />
+        <text wx:else class="tag-icon">{{item.icon}}</text>
         <text class="tag-name">{{item.name}}</text>
       </view>
       <view class="tag-ops">
@@ -38,9 +39,11 @@
       <scroll-view class="icon-scroll" scroll-y enable-flex>
         <view class="icon-grid">
           <view
-            wx:for="{{icons}}" wx:key="*this"
-            class="icon-cell {{form.icon === item ? 'icon-on' : ''}}"
-            bindtap="selectIcon" data-icon="{{item}}">{{item}}</view>
+            wx:for="{{icons}}" wx:key="name"
+            class="icon-cell {{form.icon === item.name ? 'icon-on' : ''}}"
+            bindtap="selectIcon" data-icon="{{item.name}}">
+            <image class="icon-cell-img" src="{{item.src}}" mode="aspectFit" lazy-load="{{false}}" />
+          </view>
         </view>
       </scroll-view>
 

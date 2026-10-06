@@ -2,6 +2,8 @@
 // 为什么不用 rgba 或 8 位 hex（如 #07c16018）：
 //   半透明色叠在不同底色上会得到不同结果，且没有边界 → 胶囊像浮在卡片上（轻飘飘）。
 //   实色 + 同色系描边才能给胶囊一个明确的「边缘」，视觉上真正坐实在卡片里。
+const { iconSrc } = require('../../utils/icons');
+
 function hexToRgb(hex) {
   let h = String(hex || '').replace('#', '').trim();
   if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
@@ -44,9 +46,17 @@ Component({
     edge: '#b7e6c8',   // 同色系描边
     ink: '#0a7a41',    // 文字墨色
     halo: '#c6ecd6',   // 图标圆底（比 face 再深一档）
+    iconPath: '',      // 线性图标资源路径；为空则回退渲染 emoji 字
   },
 
   observers: {
+    // 图标：把标签存的 emoji（或图标名）换成线性图标资源。
+    // 数据库里的历史值不用动 —— 映射不到的冷门 emoji 会让 iconPath 为空，
+    // 模板自动回退成原来的 emoji 显示，不会出现空白胶囊。
+    'icon': function (icon) {
+      this.setData({ iconPath: iconSrc(icon) });
+    },
+
     'color': function (color) {
       const rgb = hexToRgb(color);
 

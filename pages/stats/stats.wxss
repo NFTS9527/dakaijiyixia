@@ -65,6 +65,14 @@
   line-height: 1.2;
 }
 
+/* 线性图标：容器 44rpx 与 .stat-icon 一致，图形取满（图标自带 24 网格留白） */
+.stat-icon-img {
+  flex: none;
+  width: 44rpx;
+  height: 44rpx;
+  margin-right: var(--s1);
+}
+
 .stat-name {
   font-size: 32rpx;
   font-weight: 700;
