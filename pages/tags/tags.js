@@ -1,18 +1,29 @@
 const { getTags, getCheckins, fetchAll, serverDate, persistTagOrder } = require('../../utils/cloud');
 const sorter = require('../../utils/sortable');
-const { iconSrc, ICON_ORDER, ICON_LABELS, EMOJI_TO_ICON } = require('../../utils/icons');
+const { emojiOf } = require('../../utils/icons');
 
 const COLORS = ['#07c160', '#10aeff', '#ff976a', '#ee0a24', '#7232dd', '#ffc300', '#1aad19', '#0052d9'];
 
-// 图标选择器数据：图标名 + 资源路径 + 中文名。
-// 用线性图标替换原来的 73 个 emoji —— emoji 由操作系统渲染，各机型画风不一、
-// 无法跟随配色，是与界面其他部分最不协调的一块。线性图标随包走，任何机型完全一致。
-const ICONS = ICON_ORDER.map((name) => ({
-  name,
-  src: iconSrc(name),
-  label: ICON_LABELS[name] || name,
-}));
-const DEFAULT_ICON = ICON_ORDER[0];
+// 标签图标沿用 emoji：emoji 彩色柔和，与「微信绿 + 留白」的主题协调。
+// 曾试过单色线性图标（工具仍留在 .workbuddy/），但纯黑线条与整体风格冲突，已回退。
+const ICONS = [
+  // 运动健身
+  '🏃', '💪', '🧘', '🚴', '🏊', '⚽', '🏀', '🏸', '🎾', '🥊', '🤸', '🏋️',
+  // 饮食
+  '🍚', '🥤', '🍎', '🍳', '🥬', '☕', '🍵', '🚭', '🍰', '🥗', '🍺', '🍜',
+  // 洗漱卫生
+  '🛁', '🪥', '🧴', '💇', '💇‍♂️', '💅', '🧼', '🧺', '🧹', '🚿',
+  // 睡眠休息
+  '🛏️', '😴', '🛋️', '🌙',
+  // 学习工作
+  '📚', '✍️', '📝', '💡', '💻', '💼', '🎯', '📖',
+  // 健康
+  '💊', '🩺', '⚖️', '🩸', '🦷', '🌿', '🩹',
+  // 娱乐
+  '🎵', '🎮', '🎬', '📷', '🎨', '🎸', '📺', '🎧',
+  // 生活日常
+  '🪴', '🐱', '🐕', '🛒', '✈️', '📔', '🔥', '💰', '🚗', '🌞', '🪣', '✂️',
+];
 
 Page({
   data: {
@@ -27,7 +38,7 @@ Page({
       editId: '',
       name: '',
       color: COLORS[0],
-      icon: DEFAULT_ICON,
+      icon: ICONS[0],
     },
   },
 
@@ -61,16 +72,16 @@ Page({
 
   async loadTags() {
     const res = await getTags().orderBy('order', 'asc').get();
-    // 预计算图标路径：老标签存的是 emoji，映射成线性图标；
-    // 映射不到的（用户以前选过的冷门 emoji）保持空串，模板回退显示 emoji 本身。
-    const tags = (res.data || []).map((t) => ({ ...t, iconPath: iconSrc(t.icon) }));
+    // 统一把图标值解析成 emoji：库里绝大多数是 emoji，
+    // 但线性图标那期间可能存过 'dumbbell' 这类图标名，直接渲染会露出英文字。
+    const tags = (res.data || []).map((t) => ({ ...t, icon: emojiOf(t.icon) }));
     this.setData({ tags });
   },
 
   openAdd() {
     this.setData({
       showModal: true,
-      form: { editId: '', name: '', color: COLORS[0], icon: DEFAULT_ICON },
+      form: { editId: '', name: '', color: COLORS[0], icon: ICONS[0] },
     });
   },
 
@@ -78,13 +89,12 @@ Page({
     const id = e.currentTarget.dataset.id;
     const tag = this.data.tags.find((t) => t._id === id);
     if (!tag) return;
-    // 老数据存 emoji：反查成图标名，选择器才能正确高亮当前项；
-    // 用户保存后写入的就是图标名，等于顺手完成了数据迁移（无需批量刷库）。
-    const iconName = EMOJI_TO_ICON[tag.icon]
-      || (ICON_ORDER.indexOf(tag.icon) >= 0 ? tag.icon : DEFAULT_ICON);
+    // emojiOf 已在 loadTags 里把图标名还原成 emoji，这里直接用；
+    // 兜底再解析一次，保证选择器一定能高亮当前项。
+    const icon = emojiOf(tag.icon) || ICONS[0];
     this.setData({
       showModal: true,
-      form: { editId: id, name: tag.name, color: tag.color, icon: iconName },
+      form: { editId: id, name: tag.name, color: tag.color, icon },
     });
   },
 

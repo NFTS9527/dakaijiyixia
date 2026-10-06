@@ -1,166 +1,54 @@
-// 本文件由 .workbuddy/gen_icons.py 自动生成，请勿手改。
-// 源数据：.workbuddy/icons_data.py（改了图标就重跑脚本）
+// 标签图标解析：把数据库里存的图标值统一还原成 emoji 字符。
 //
-// 图标为 24x24 网格的单色线性描边，导出 96x96 透明 PNG。
-// 关键设计：数据库里存的仍是 emoji 字符串，渲染时用 EMOJI_TO_ICON 换成图标，
-// 映射不到的（用户以前选过的冷门 emoji）自动回退显示 emoji 本身 —— 零数据迁移。
+// 背景：2026-10-06 曾尝试用 34 个单色线性图标替换 emoji（完整生成工具留在
+// .workbuddy/ 下，gen_icons.py 可随时重出）。但纯黑图标与本项目
+// 「微信绿 + 留白」的主题冲突，已回退到 emoji。
+//
+// 保留这张表是**必要的兼容层**：那期间创建的标签可能已经存下了图标名
+// （如 'dumbbell'）。没有它，界面上会直接显示 'dumbbell' 这样的英文字。
+// 有了它，两种值都能正常显示 emoji —— 零数据迁移、零刷库。
+//
+// 以后若要换别的图标体系：改这张表 + 各处渲染即可，仍不必动数据库。
 
-const ICON_ORDER = [
-  "check",
-  "dumbbell",
-  "run",
-  "swim",
-  "yoga",
-  "shower",
-  "tooth",
-  "soap",
-  "scissors",
-  "nail",
-  "broom",
-  "droplet",
-  "water",
-  "cup",
-  "bowl",
-  "fire",
-  "cigarette",
-  "pill",
-  "scale",
-  "eye",
-  "moon",
-  "clock",
-  "sun",
-  "book",
-  "laptop",
-  "phone",
-  "plant",
-  "cat",
-  "shopping",
-  "wallet",
-  "car",
-  "trash",
-  "music",
-  "game"
-];
-
-const ICON_LABELS = {
-  "check": "打卡",
-  "dumbbell": "健身",
-  "run": "跑步",
-  "swim": "游泳",
-  "yoga": "拉伸",
-  "bike": "骑行",
-  "shower": "洗澡",
-  "tooth": "刷牙",
-  "soap": "洗手",
-  "scissors": "理发",
-  "nail": "指甲",
-  "broom": "打扫",
-  "droplet": "喝水",
-  "water": "饮水",
-  "cup": "饮品",
-  "bowl": "吃饭",
-  "fire": "做饭",
-  "cigarette": "戒烟",
-  "pill": "吃药",
-  "scale": "体重",
-  "eye": "护眼",
-  "moon": "睡眠",
-  "clock": "时间",
-  "sun": "晒太阳",
-  "book": "阅读",
-  "laptop": "工作",
-  "phone": "手机",
-  "plant": "植物",
-  "cat": "宠物",
-  "shopping": "购物",
-  "wallet": "记账",
-  "car": "出行",
-  "trash": "垃圾",
-  "music": "音乐",
-  "game": "娱乐"
-};
-
+// emoji → 曾用图标名
 const EMOJI_TO_ICON = {
-  "🏃": "run",
-  "💪": "dumbbell",
-  "🏋️": "dumbbell",
-  "🧘": "yoga",
-  "🤸": "yoga",
-  "🚴": "run",
-  "🏊": "swim",
-  "⚽": "dumbbell",
-  "🏀": "dumbbell",
-  "🏸": "dumbbell",
-  "🎾": "dumbbell",
-  "🥊": "dumbbell",
-  "🍚": "bowl",
-  "🥤": "cup",
-  "🍎": "bowl",
-  "🍳": "bowl",
-  "🥬": "bowl",
-  "☕": "cup",
-  "🍵": "cup",
-  "🚭": "cigarette",
-  "🍰": "bowl",
-  "🥗": "bowl",
-  "🍺": "cup",
-  "🍜": "bowl",
-  "🛁": "shower",
-  "🚿": "shower",
-  "🪥": "tooth",
-  "🧴": "soap",
-  "🧼": "soap",
-  "💇": "scissors",
-  "💇‍♂️": "scissors",
-  "💅": "nail",
-  "🧺": "broom",
-  "🧹": "broom",
-  "🛏️": "moon",
-  "😴": "moon",
-  "🛋️": "moon",
-  "🌙": "moon",
-  "📚": "book",
-  "📖": "book",
-  "✍️": "book",
-  "📝": "book",
-  "📔": "book",
-  "💡": "sun",
-  "💻": "laptop",
-  "💼": "laptop",
-  "🎯": "check",
-  "💊": "pill",
-  "🩺": "pill",
-  "🩹": "pill",
-  "⚖️": "scale",
-  "🩸": "droplet",
-  "🦷": "tooth",
-  "🌿": "plant",
-  "🎵": "music",
-  "🎸": "music",
-  "🎧": "music",
-  "🎮": "game",
-  "🎬": "game",
-  "📺": "game",
-  "📷": "phone",
-  "🎨": "book",
-  "🪴": "plant",
-  "🐱": "cat",
-  "🐕": "cat",
-  "🛒": "shopping",
-  "✈️": "car",
-  "🔥": "fire",
-  "💰": "wallet",
-  "🚗": "car",
-  "🌞": "sun",
-  "🪣": "water",
-  "✂️": "scissors"
+  '🏃': 'run', '💪': 'dumbbell', '🏋️': 'dumbbell', '🧘': 'yoga', '🤸': 'yoga',
+  '🚴': 'run', '🏊': 'swim', '⚽': 'dumbbell', '🏀': 'dumbbell',
+  '🏸': 'dumbbell', '🎾': 'dumbbell', '🥊': 'dumbbell',
+  '🍚': 'bowl', '🥤': 'cup', '🍎': 'bowl', '🍳': 'bowl', '🥬': 'bowl',
+  '☕': 'cup', '🍵': 'cup', '🚭': 'cigarette', '🍰': 'bowl', '🥗': 'bowl',
+  '🍺': 'cup', '🍜': 'bowl',
+  '🛁': 'shower', '🚿': 'shower', '🪥': 'tooth', '🧴': 'soap', '🧼': 'soap',
+  '💇': 'scissors', '💇‍♂️': 'scissors', '💅': 'nail', '🧺': 'broom',
+  '🧹': 'broom',
+  '🛏️': 'moon', '😴': 'moon', '🛋️': 'moon', '🌙': 'moon',
+  '📚': 'book', '📖': 'book', '✍️': 'book', '📝': 'book', '📔': 'book',
+  '💡': 'sun', '💻': 'laptop', '💼': 'laptop', '🎯': 'check',
+  '💊': 'pill', '🩺': 'pill', '🩹': 'pill', '⚖️': 'scale', '🩸': 'droplet',
+  '🦷': 'tooth', '🌿': 'plant',
+  '🎵': 'music', '🎸': 'music', '🎧': 'music', '🎮': 'game', '🎬': 'game',
+  '📺': 'game', '📷': 'phone', '🎨': 'book',
+  '🪴': 'plant', '🐱': 'cat', '🐕': 'cat', '🛒': 'shopping', '✈️': 'car',
+  '🔥': 'fire', '💰': 'wallet', '🚗': 'car', '🌞': 'sun', '🪣': 'water',
+  '✂️': 'scissors',
 };
 
-// 传入 emoji 或图标名，返回图片路径；两者都匹配不到时返回空串（调用方回退 emoji）
-function iconSrc(key) {
+// 图标名 → emoji（自动取该图标名下的第一个 emoji）
+const ICON_TO_EMOJI = {};
+Object.keys(EMOJI_TO_ICON).forEach((e) => {
+  if (!ICON_TO_EMOJI[EMOJI_TO_ICON[e]]) ICON_TO_EMOJI[EMOJI_TO_ICON[e]] = e;
+});
+
+/**
+ * 把任意图标值解析成可直接显示的 emoji。
+ * @param {string} key 数据库里的图标值（emoji 或图标名）
+ * @returns {string} emoji 字符；空值返回空串
+ */
+function emojiOf(key) {
   if (!key) return '';
-  const name = EMOJI_TO_ICON[key] || (ICON_ORDER.indexOf(key) >= 0 ? key : '');
-  return name ? '/images/icons/' + name + '.png' : '';
+  if (EMOJI_TO_ICON[key]) return key;              // 本身是 emoji，原样返回
+  if (ICON_TO_EMOJI[key]) return ICON_TO_EMOJI[key]; // 是图标名 → 代表 emoji
+  return key;                                        // 未知值原样返回（多为 emoji）
 }
 
-module.exports = { ICON_ORDER, ICON_LABELS, EMOJI_TO_ICON, iconSrc };
+module.exports = { emojiOf, EMOJI_TO_ICON, ICON_TO_EMOJI };

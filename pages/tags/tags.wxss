@@ -95,15 +95,6 @@
   line-height: 1.2;
 }
 
-/* 线性图标：容器尺寸与 .tag-icon 完全一致（48rpx + 右侧间距），
-   图形自身的留白由图标内的 24 网格边距提供 —— 老数据回退 emoji 时行内不错位。 */
-.tag-icon-img {
-  flex: none;
-  width: 48rpx;
-  height: 48rpx;
-  margin-right: var(--s2);
-}
-
 .tag-name {
   font-size: 32rpx;
   font-weight: 500;
@@ -212,18 +203,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  font-size: 40rpx;
   border-radius: var(--r-inner);
   background: var(--surface-2);
   border: 2rpx solid transparent;
   box-sizing: border-box;
   line-height: 1.2;
-}
-
-/* 图标格里的线性图标：格子 88rpx，图形取 48rpx。
-   线性描边比实心图形视觉重量轻，配 88rpx 的格子 48rpx 刚好不空、不挤。 */
-.icon-cell-img {
-  width: 48rpx;
-  height: 48rpx;
 }
 
 .icon-on {

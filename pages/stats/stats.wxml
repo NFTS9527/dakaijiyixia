@@ -30,8 +30,7 @@
         <view class="drag-handle" bindtouchstart="sortStart" catchtouchmove="sortMove" bindtouchend="sortEnd" data-index="{{index}}">≡</view>
         <view class="stat-name-row">
           <view class="dot" style="background:{{item.color}}"></view>
-          <image wx:if="{{item.iconPath}}" class="stat-icon-img" src="{{item.iconPath}}" mode="aspectFit" lazy-load="{{false}}" />
-          <text wx:else class="stat-icon">{{item.icon}}</text>
+          <view class="stat-icon">{{item.icon}}</view>
           <text class="stat-name">{{item.name}}</text>
         </view>
         <view wx:if="{{item.streak > 0}}" class="streak-badge">连续{{item.streak}}天</view>

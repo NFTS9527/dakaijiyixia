@@ -2,15 +2,10 @@
   class="chip {{active ? 'chip-active' : ''}}"
   style="background:{{face}};border-color:{{edge}};"
   bindtap="onTap">
-  <!-- 图标：优先用线性图标；映射不到的老数据回退显示原 emoji，不会空白 -->
-  <view wx:if="{{icon}}" class="chip-icon-wrap" style="background:{{halo}};">
-    <image
-      wx:if="{{iconPath}}"
-      class="chip-icon-img"
-      src="{{iconPath}}"
-      mode="aspectFit"
-      lazy-load="{{false}}" />
-    <text wx:else class="chip-icon">{{icon}}</text>
+  <!-- 图标直接用 emoji 渲染：emoji 是彩色柔和的，与「微信绿 + 留白」主题更协调；
+       此前试过纯黑线性图标，因与主题冲突已回退（详见 utils/icons.js 注释） -->
+  <view wx:if="{{emojiIcon}}" class="chip-icon-wrap" style="background:{{halo}};">
+    <text class="chip-icon">{{emojiIcon}}</text>
   </view>
   <text class="chip-name" style="color:{{ink}};">{{name}}</text>
   <text class="chip-count" wx:if="{{count > 0}}" style="color:{{ink}};">×{{count}}</text>

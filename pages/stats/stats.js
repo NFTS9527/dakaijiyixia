@@ -1,7 +1,7 @@
 const dateUtil = require('../../utils/date');
 // listTags 带冷启动重试，比裸 get() 更稳（原实现未走重试封装，冷启动易超时）
 const { listTags, persistTagOrder } = require('../../utils/cloud');
-const { iconSrc } = require('../../utils/icons');
+const { emojiOf } = require('../../utils/icons');
 const sorter = require('../../utils/sortable');
 
 // 包装 callFunction，加手动超时，避免函数未部署时一直转圈
@@ -149,8 +149,7 @@ Page({
           _id: t._id,
           name: t.name,
           color: t.color,
-          icon: t.icon,
-          iconPath: iconSrc(t.icon),
+          icon: emojiOf(t.icon),
           today: s.today,
           week: s.week,
           month: s.month,
