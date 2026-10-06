@@ -384,7 +384,7 @@
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  width: 36rpx;
+  width: 44rpx;
   height: 44rpx;
   margin-top: 14rpx;
   font-size: 32rpx;

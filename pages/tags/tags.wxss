@@ -61,7 +61,8 @@
   font-size: 32rpx;
   color: #c4c8ce;
   margin-right: var(--s1);
-  line-height: 1;
+  /* 与另两页对齐为 1.2：≡ 属于符号，用 1 会偏上、三页视觉不齐 */
+  line-height: 1.2;
 }
 
 .drag-handle:active {

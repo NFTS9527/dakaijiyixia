@@ -120,11 +120,28 @@
   display: none;
 }
 
+.stat-num-row {
+  display: flex;
+  align-items: baseline;   /* 数字与单位按基线对齐，比 center 视觉更稳 */
+  justify-content: center;
+  gap: 4rpx;
+}
+
 .stat-num {
   font-size: 48rpx;
   font-weight: 700;
   color: var(--brand-ink);
   line-height: 1.15;
+}
+
+/* 单位「次」升为数字旁的极小字。
+   原先是「今日（次）」这种写法，同一个「次」在四个 label 里重复 4 遍，
+   既冗余又把时间维度和度量单位混在一处。 */
+.stat-unit {
+  font-size: 20rpx;
+  font-weight: 400;
+  color: var(--t4);
+  line-height: 1.2;
 }
 
 .stat-label {
@@ -136,12 +153,18 @@
 }
 
 /* 子行纵向堆叠、水平居中：前缀在上、数值在下，
-   各列在自己的等宽单元格里居中，中心线天然对齐。 */
+   各列在自己的等宽单元格里居中，中心线天然对齐。
+
+   min-height 是关键：今日未打卡时这一行只有「尚未打卡」一行文字，
+   若不占满两行高度，四格会参差不齐，而格间的分隔线是按格子高度画的，
+   高低不齐会连带把分隔线也画成长短不一。 */
 .stat-sub {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: flex-start;
   margin-top: 4rpx;
+  min-height: 64rpx;      /* 24rpx × 1.3 × 2 行 */
   color: var(--t4);
   font-size: 24rpx;
   font-weight: 400;

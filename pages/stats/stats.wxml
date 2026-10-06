@@ -78,35 +78,50 @@
 
       <view class="stat-grid">
         <view class="stat-cell">
-          <view class="stat-num">{{item.today}}</view>
-          <view class="stat-label">今日（次）</view>
-          <view class="stat-sub" wx:if="{{item.subToday}}">
-            <view class="sub-k" wx:if="{{item.subToday.k}}">{{item.subToday.k}}</view>
-            <view class="sub-v">{{item.subToday.v}}</view>
+          <view class="stat-num-row">
+            <text class="stat-num">{{item.today}}</text>
+            <text class="stat-unit">次</text>
+          </view>
+          <view class="stat-label">今日</view>
+          <view class="stat-sub">
+            <block wx:if="{{item.subToday}}">
+              <text class="sub-k">{{item.subToday.k}}</text>
+              <text class="sub-v">{{item.subToday.v}}</text>
+            </block>
+            <text wx:else class="sub-k">尚未打卡</text>
           </view>
         </view>
         <view class="stat-cell">
-          <view class="stat-num">{{item.week}}</view>
-          <view class="stat-label">本周（次）</view>
+          <view class="stat-num-row">
+            <text class="stat-num">{{item.week}}</text>
+            <text class="stat-unit">次</text>
+          </view>
+          <view class="stat-label">本周</view>
           <view class="stat-sub">
-            <view class="sub-k">日均</view>
-            <view class="sub-v">{{item.dayAvg}}</view>
+            <text class="sub-k">日均</text>
+            <text class="sub-v">{{item.dayAvg}}</text>
           </view>
         </view>
         <view class="stat-cell">
-          <view class="stat-num">{{item.month}}</view>
-          <view class="stat-label">本月（次）</view>
+          <view class="stat-num-row">
+            <text class="stat-num">{{item.month}}</text>
+            <text class="stat-unit">次</text>
+          </view>
+          <view class="stat-label">本月</view>
           <view class="stat-sub">
-            <view class="sub-k">周均</view>
-            <view class="sub-v">{{item.weekAvg}}</view>
+            <text class="sub-k">周均</text>
+            <text class="sub-v">{{item.weekAvg}}</text>
           </view>
         </view>
         <view class="stat-cell">
-          <view class="stat-num">{{item.year}}</view>
-          <view class="stat-label">本年（次）</view>
+          <view class="stat-num-row">
+            <text class="stat-num">{{item.year}}</text>
+            <text class="stat-unit">次</text>
+          </view>
+          <view class="stat-label">本年</view>
           <view class="stat-sub">
-            <view class="sub-k">月均</view>
-            <view class="sub-v">{{item.monthAvg}}</view>
+            <text class="sub-k">月均</text>
+            <text class="sub-v">{{item.monthAvg}}</text>
           </view>
         </view>
       </view>
