@@ -456,21 +456,9 @@
 }
 
 /* 空状态 */
-.empty-btn {
-  margin-top: var(--s4);
-  display: inline-block;
-  padding: 14rpx var(--s5);
-  font-size: 30rpx;
-  font-weight: 500;
-  color: #fff;
-  background: var(--brand);
-  border-radius: 999rpx;
-  line-height: 1.25;
-}
-
-.empty-btn:active {
-  background: var(--brand-ink);
-}
+/* .empty / .empty-icon / .empty-title / .empty-desc / .empty-btn
+   已于 2026-10-06 提升为全局类（三页共用一套空状态语言），
+   此处不再重复定义，避免两处样式打架。 */
 
 .tip {
   font-size: 24rpx;

@@ -61,6 +61,11 @@ Page({
     });
   },
 
+  // 空状态引导：跳到标签页添加
+  goTags() {
+    wx.switchTab({ url: '/pages/tags/tags' });
+  },
+
   async onTagReorder(ids) {
     try {
       await persistTagOrder(ids);

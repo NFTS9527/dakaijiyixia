@@ -125,11 +125,97 @@ page {
   color: var(--t1);
 }
 
+/* ============================================================
+   空状态（2026-10-06 统一，三页共用一套结构）
+   结构：图标 → 标题 → 说明 → 引导按钮，层次固定。
+   三页文案可按场景不同，但**层级与措辞口径必须一致**
+   （都用「还没有…」开头，不再一页说「吧～」一页说「吧」）。
+   ============================================================ */
 .empty {
-  padding: 48rpx 0;
+  padding: 112rpx var(--s4) 96rpx;
   text-align: center;
+}
+
+.empty-icon {
+  font-size: 72rpx;
+  line-height: 1.2;
+  margin-bottom: var(--s4);
+  /* emoji 字形高于 em 框，行高给足避免被切顶 */
+}
+
+.empty-title {
+  font-size: 32rpx;
+  font-weight: 700;          /* 标题层：与卡片标题同档 */
+  color: var(--t1);
+  line-height: 1.3;
+  margin-bottom: var(--s2);
+}
+
+.empty-desc {
+  font-size: 26rpx;           /* 说明层 */
   color: var(--t3);
-  font-size: 26rpx;
+  line-height: 1.6;
+  margin-bottom: var(--s5);
+  padding: 0 var(--s3);
+}
+
+.empty-btn {
+  display: inline-block;
+  padding: 14rpx 40rpx;
+  font-size: 30rpx;           /* 按钮层 */
+  font-weight: 500;
+  color: #fff;
+  background: var(--brand);
+  border-radius: var(--r-pill);
+  line-height: 1.25;
+  /* 触控热区：视觉 46rpx 高偏小，伪元素撑到 ~44pt */
+  position: relative;
+}
+
+.empty-btn::after {
+  content: '';
+  position: absolute;
+  left: -20rpx;
+  right: -20rpx;
+  top: -20rpx;
+  bottom: -20rpx;
+}
+
+.empty-btn:active {
+  background: var(--brand-ink);
+}
+
+/* 骨架屏：代替「加载中…」纯文字。
+   纯文字加载态的问题是它和空状态长得一样（同一屏一闪而过，
+   用户分不清是在加载还是没数据）。 */
+.skeleton-card {
+  background: var(--surface);
+  border-radius: var(--r-card);
+  border: 2rpx solid var(--line);
+  padding: var(--s4);
+  margin-bottom: var(--s3);
+}
+
+.skeleton-line {
+  height: 28rpx;
+  border-radius: 8rpx;
+  background: #eef1f5;
+  margin-bottom: var(--s3);
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+
+.skeleton-line.short {
+  width: 45%;
+}
+
+.skeleton-line.tiny {
+  width: 62%;
+  height: 20rpx;
+}
+
+@keyframes skeleton-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
 }
 
 /* 触摸反馈通用类：一律用「底色加深 + 同色描边」，

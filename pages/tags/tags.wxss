@@ -203,8 +203,32 @@
   font-size: 26rpx;
   font-weight: 400;
   color: var(--t2);
-  margin: var(--s3) 0 var(--s2);
   line-height: 1.3;
+}
+
+/* 标签名 + 字数提示同一行。margin 从 .field-label 移到这里，
+   避免两行间距不均。 */
+.field-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: var(--s3) 0 var(--s2);
+}
+
+.field-row .field-label {
+  margin: 0;
+}
+
+/* 字数提示：够不着上限时弱化，逼近上限时转警示色。
+   maxlength=10 会硬截断，用户如果不知道上限，打到一半被截会很莫名其妙。 */
+.field-count {
+  font-size: 20rpx;
+  color: var(--t4);
+  line-height: 1.3;
+}
+
+.field-count.is-full {
+  color: var(--danger);
 }
 
 .name-input {

@@ -1,7 +1,27 @@
 <view class="container">
-  <view wx:if="{{loading}}" class="empty">统计加载中…</view>
+  <!-- 加载态用骨架屏而不是「统计加载中…」纯文字：
+       纯文字与空状态长得一样（一闪而过分不清是加载还是没数据），
+       骨架屏的形态预告了「这里会有卡片」，过渡更自然。 -->
+  <view wx:if="{{loading}}">
+    <view class="skeleton-card">
+      <view class="skeleton-line short"></view>
+      <view class="skeleton-line"></view>
+    </view>
+    <view class="skeleton-card">
+      <view class="skeleton-line short"></view>
+      <view class="skeleton-line"></view>
+    </view>
+    <view class="skeleton-card">
+      <view class="skeleton-line tiny"></view>
+    </view>
+  </view>
 
-  <view wx:elif="{{list.length === 0}}" class="empty">还没有标签，去「标签」页添加后开始打卡吧</view>
+  <view wx:elif="{{list.length === 0}}" class="empty">
+    <view class="empty-icon">📊</view>
+    <view class="empty-title">还没有数据</view>
+    <view class="empty-desc">添加标签并完成打卡后，这里会显示每日趋势和各项统计。</view>
+    <view class="empty-btn" bindtap="goTags">去添加标签</view>
+  </view>
 
   <view wx:else>
     <!-- 最近 14 天趋势（数据来自 getStats 云函数，未部署新版时这里自动不显示） -->
