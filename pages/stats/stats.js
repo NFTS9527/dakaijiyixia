@@ -22,6 +22,7 @@ Page({
     trendTotal: 0,
     trendAvg: '0.0',
     loading: true,
+    errMsg: '',          // 加载失败原因；非空时显示失败态而非空状态
     dragIndex: -1,
     dragging: false,
     sortOffset: [],
@@ -66,6 +67,11 @@ Page({
     wx.switchTab({ url: '/pages/tags/tags' });
   },
 
+  // 失败态的「重新加载」：走静默模式，靠页内骨架屏反馈
+  retry() {
+    this.loadStats(true);
+  },
+
   async onTagReorder(ids) {
     try {
       await persistTagOrder(ids);
@@ -78,7 +84,10 @@ Page({
   },
 
   async loadStats(silent) {
-    if (!silent) wx.showLoading({ title: '加载中' });
+    // 不用 wx.showLoading：它的系统级遮罩会整个盖住页面，
+    // 页内骨架屏就白做了（两个加载态叠加只会更乱）。
+    // 改成切 loading=true，由页面自己渲染骨架屏。
+    if (!silent) this.setData({ loading: true, errMsg: '' });
     try {
       const [statRes, tagRes] = await Promise.all([
         callGetStats(),
@@ -201,7 +210,7 @@ Page({
       const trendTotal = daily.reduce((a, d) => a + (d.count || 0), 0);
       const trendAvg = daily.length ? (trendTotal / daily.length).toFixed(1) : '0.0';
 
-      this.setData({ list, trend, trendTotal, trendAvg, loading: false });
+      this.setData({ list, trend, trendTotal, trendAvg, loading: false, errMsg: '' });
     } catch (err) {
       console.error('统计加载失败:', err);
       const m = ((err && (err.errMsg || err.message)) || '') + '';
@@ -209,10 +218,10 @@ Page({
       if (m.indexOf('not exist') >= 0 || m.indexOf('timeout') >= 0) {
         msg = '统计云函数未部署，请上传 getStats';
       }
+      // 失败原因要留在页面上，不能只弹一次 toast 就消失：
+      // 用户需要能分辨「没数据」和「没连上」，才知道该不该重试。
+      this.setData({ loading: false, errMsg: msg });
       wx.showToast({ title: msg, icon: 'none' });
-      this.setData({ loading: false });
-    } finally {
-      wx.hideLoading();
     }
   },
 });

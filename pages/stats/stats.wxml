@@ -16,6 +16,15 @@
     </view>
   </view>
 
+  <!-- 失败态必须排在空状态前面：云函数超时/未部署时 list 同样为空，
+       若直接落到空状态，用户会看到「还没有数据」，误以为记录丢了。 -->
+  <view wx:elif="{{errMsg}}" class="empty">
+    <view class="empty-icon">📡</view>
+    <view class="empty-title">没连上云端</view>
+    <view class="empty-desc">{{errMsg}}</view>
+    <view class="empty-btn" bindtap="retry">重新加载</view>
+  </view>
+
   <view wx:elif="{{list.length === 0}}" class="empty">
     <view class="empty-icon">📊</view>
     <view class="empty-title">还没有数据</view>
