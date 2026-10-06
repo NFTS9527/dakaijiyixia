@@ -20,15 +20,17 @@
     <view class="day-grid">
       <view
         wx:for="{{days}}" wx:key="date"
-        class="day-cell {{item && item.isToday ? 'is-today' : ''}} {{item && item.date === selectedDate ? 'is-selected' : ''}} {{item && item.isFuture ? 'is-future' : ''}}"
+        class="day-cell {{item && item.isWeekend ? 'is-weekend' : ''}} {{item && item.isToday ? 'is-today' : ''}} {{item && item.date === selectedDate ? 'is-selected' : ''}} {{item && item.isFuture ? 'is-future' : ''}}"
         bindtap="selectDay" data-date="{{item.date}}">
         <block wx:if="{{item && !item.empty}}">
           <text class="day-num">{{item.day}}</text>
           <view wx:if="{{item.tags.length}}" class="day-dots">
             <view
               wx:for="{{item.tags}}" wx:for-item="tid" wx:key="*this"
-              wx:if="{{index < 5}}"
+              wx:if="{{index < 4}}"
               class="d-dot" style="background:{{tagColorMap[tid]}}"></view>
+            <!-- 打点超过 4 个时用 +N 收尾，否则 5 个点会顶出 68rpx 的数字圆 -->
+            <text wx:if="{{item.tags.length > 4}}" class="d-more">+{{item.tags.length - 4}}</text>
           </view>
         </block>
       </view>

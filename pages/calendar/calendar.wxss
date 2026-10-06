@@ -113,8 +113,21 @@
   border-radius: 50%;
 }
 
+/* ⚠️ 周末色必须排在 .is-today / .is-selected **之前**：
+   三者选择器权重相同（0,3,0），同权重时后定义者胜。
+   若周末写在后面，会把「今天」「选中」的配色顶掉。
+   周末用次要色而非灰 —— 周末是正常日子，灰色是留给「未来不可选」的。 */
+.is-weekend .day-num {
+  color: var(--t2);
+}
+
+/* —— 日期的四种状态，视觉权重必须拉得开 ——
+   原先「今天」只把字改成深绿、没有背景，在 30 格里根本认不出来。
+   层级（强 → 弱）：今天+选中 > 今天 > 选中 > 未来 > 普通
+   实现上只靠**底色**分层，不靠边框堆叠，避免显得脏。 */
 .is-today .day-num {
-  color: var(--brand-ink);
+  background: var(--brand);      /* 微信绿实心圆 */
+  color: #fff;
   font-weight: 700;
 }
 
@@ -122,6 +135,14 @@
   background: var(--brand-wash);
   color: var(--brand-ink);
   font-weight: 700;
+}
+
+/* 今天恰好也被选中：让「今天」的实心绿优先，再用一圈白边把它和
+   周围相邻的浅绿选中圆隔开（否则两个圆粘在一起看不出边界）。 */
+.is-today.is-selected .day-num {
+  background: var(--brand-ink);
+  color: #fff;
+  box-shadow: 0 0 0 4rpx #fff;
 }
 
 /* 未来日期：置灰表示不可选 */
@@ -136,14 +157,26 @@
   left: 0;
   right: 0;
   display: flex;
-  gap: 4rpx;
+  gap: 3rpx;
   justify-content: center;
+  align-items: center;
 }
 
 .d-dot {
   width: 10rpx;
   height: 10rpx;
   border-radius: 50%;
+  flex: none;
+}
+
+/* 打点超过 4 个时的「+N」收尾标记。
+   10rpx 起步 20rpx 字号偏小（会低于中文可读下限），故用 20rpx 但压低字重，
+   颜色取最弱的 t4，保证它只是补充信息、不与日期数字抢视线。 */
+.d-more {
+  font-size: 20rpx;
+  line-height: 1;
+  color: var(--t4);
+  font-weight: 400;
   flex: none;
 }
 

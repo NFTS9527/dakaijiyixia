@@ -150,12 +150,16 @@ Page({
     for (let i = 0; i < lead; i++) cells.push({ empty: true, date: 'pad-h' + i });
     for (let d = 1; d <= daysInMonth; d++) {
       const date = formatDate(new Date(year, month - 1, d));
+      const wd = new Date(year, month - 1, d).getDay();
       cells.push({
         date,
         day: d,
         inMonth: true,
         isToday: date === todayStr,
         isFuture: date > todayStr, // 未来日期：置灰且不可选中（杜绝"未来打卡"）
+        // 周末（0=周日, 6=周六）：数字用次要色，一眼看出「哪几天不用上班」。
+        // 只做轻微区分——周末是正常日子，不该做得像"不可用"（未来日才是）。
+        isWeekend: wd === 0 || wd === 6,
         count: 0,
         tags: [],
       });
