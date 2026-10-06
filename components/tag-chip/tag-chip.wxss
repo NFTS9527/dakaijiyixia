@@ -59,9 +59,12 @@
   box-shadow: inset 0 0 0 2rpx rgba(31, 35, 41, 0.1);
 }
 
+/* 圆形底 52rpx：原来 48rpx 配上 40rpx 的图，图形实际只有 ~9pt 宽
+   （旧版图形只占网格中间 46%），在手机上必然糊成一团。
+   放大到 52rpx 底 + 44rpx 图后，图形宽度接近翻倍。 */
 .chip-icon-wrap {
-  width: 48rpx;
-  height: 48rpx;
+  width: 52rpx;
+  height: 52rpx;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -72,18 +75,17 @@
 
 .chip-icon {
   display: block;
-  font-size: 32rpx;
+  font-size: 36rpx;
   /* emoji 字形高于 em 框，line-height:1 会被切顶；放到 1.2 让字形完整落在圆内居中 */
   line-height: 1.2;
 }
 
-/* 线性图标：圆形底是 48rpx，图形留 4rpx 内边距取 40rpx。
-   线性描边的视觉重量天生比实心图形轻，比原 emoji 的 32rpx 放大一档才等重；
-   同时 40rpx 下描边正好 3rpx（1.5pt），是移动端线性图标的舒适线宽。 */
+/* 线性图标：底 52rpx、图 44rpx（图形占 44 的 83% ≈ 36.5rpx ≈ 18pt）。
+   线性描边的视觉重量天生比实心图形轻，比原 emoji 的 32rpx 放大一档才等重。 */
 .chip-icon-img {
   display: block;
-  width: 40rpx;
-  height: 40rpx;
+  width: 44rpx;
+  height: 44rpx;
 }
 
 .chip-name {
