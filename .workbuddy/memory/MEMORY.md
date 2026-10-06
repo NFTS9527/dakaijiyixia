@@ -9,6 +9,22 @@
   2. 左侧目录**右键 `cloudfunctions/<函数名>` → 「上传并部署：云端安装依赖」** = 才更新**云函数**（凡改了 `cloudfunctions/*` 必单独叮嘱这一步，且要明确选带「上传并部署」字样的项，不是「上传」、不是「增量上传」）
   - 验证信号：云函数未部署时，前端拿到 undefined 字段 → 有兜底不崩但显示 0/从未；部署后变真实值。
 
+## 图标体系（2026-10-06 建立，勿随意破坏）
+- **34 个单色线性图标**存于 `images/icons/*.png`（96x96 透明底，合计 57.7KB），
+  统一深墨 `#23262B`；规范 24x24 网格 · 描边 1.8 · 圆头圆角。
+  取代了原来的 73 个 emoji（emoji 由系统渲染、各机型画风不一且不能跟随配色）。
+- **`utils/icons.js` 是自动生成的，请勿手改**。源数据 = `.workbuddy/icons_data.py`。
+  要改图标/加图标：编辑 `icons_data.py` → 跑 `.workbuddy/gen_icons.py`
+  （自动重新产出全部 PNG **和** utils/icons.js，两边永不失同步）。
+- **零数据迁移是刻意设计**：库里存的仍是原 emoji 字符串，渲染时经 `iconSrc()` 换成图标；
+  映射不到的回退显示 emoji 本身，绝不出现空白。
+  → **不要**去批量刷库改写历史数据，没有这个必要。
+- 接入点三处：`components/tag-chip`（打卡页胶囊）、`pages/tags`（列表项 + 选择器）、
+  `pages/stats`（卡片头部）。都遵循「有 iconPath 用 image，否则回退 emoji」。
+- 图标显示尺寸比原 emoji 放大一档（线性描边视觉重量天生比实心图形轻）：
+  胶囊内 40rpx / 列表 48rpx / 统计卡 44rpx。
+- 生成脚本全在 `.workbuddy/`（已被 `packOptions.ignore` 排除，不会进小程序包）。
+
 ## 项目关键事实
 - appid：`wx0f8fca5ed3776079`；云环境：`cloudbase-d9gih624qc65c302f`；入口页 `pages/calendar`。
 - 数据全在云开发数据库（checkins / tags），按 OpenID 绑定，跨设备/跨版本（体验版=正式版共用同一库）共享。
